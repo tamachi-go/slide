@@ -1,12 +1,7 @@
 <script setup lang="ts">
-withDefaults(
-  defineProps<{
-    note?: string
-  }>(),
-  {
-    note: '',
-  },
-)
+const { note = '' } = defineProps<{
+  note?: string
+}>()
 </script>
 
 <template>

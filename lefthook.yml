@@ -8,10 +8,10 @@ pre-commit:
       run: mise exec -- npx --yes cspell@10.4.0 --config ./cspell.config.yaml --no-must-find-files {staged_files}
     oxlint:
       glob: '*.{js,mjs,cjs,ts,mts,cts,vue}'
-      run: mise exec -- pnpm exec oxlint {staged_files}
+      run: mise exec -- pnpm exec oxlint --max-warnings 0 {staged_files}
     vize:
       glob: '*.vue'
-      run: mise exec -- pnpm exec vize lint -c vize-lint.config.mjs {staged_files}
+      run: mise exec -- pnpm exec vize lint -c vize-lint.config.mjs --max-warnings 0 {staged_files}
     typecheck:
       # 型はファイルをまたぐので、ステージしたファイルだけでなく全体を見る
       glob:

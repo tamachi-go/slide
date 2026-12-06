@@ -24,7 +24,7 @@ pnpm -v
 コミット時に [lefthook](https://github.com/evilmartians/lefthook) でステージしたファイルに以下をかけます（CIの `cSpell`・`Lint` ワークフローと同じチェック）<br>
 
 - cSpell（誤字チェック）
-- oxlint・vize（lint。エラーがあるとコミットを止めます）
+- oxlint・vize（lint。エラーか警告があるとコミットを止めます）
 - vize（型チェック。`.ts`・`.vue`・`tsconfig.json` をステージしたときだけ全体を見ます）
 - oxfmt（整形。整形した結果をそのままステージし直します）
 
@@ -62,7 +62,7 @@ pnpm run fmt:check  # 整形済みか確認だけする（CI と同じ）
 pnpm run typecheck  # vize で型チェック
 ```
 
-PR と `main` への push で `.github/workflows/lint.yml`（チェック名 `lint`）が `pnpm run lint`・`pnpm run typecheck`・`pnpm run fmt:check` を実行します。警告では落ちず、エラーがあるときだけ落ちます
+PR と `main` への push で `.github/workflows/lint.yml`（チェック名 `lint`）が `pnpm run lint`・`pnpm run typecheck`・`pnpm run fmt:check` を実行します。oxlint・vize ともに `--max-warnings 0` で、警告が1件でもあれば落ちます
 
 型チェックは vize が依存として入れる TypeScript 7（ネイティブ版）で行います。`typescript` は直接 devDependencies に入れていません。入れると hoist された TypeScript 7 を Vue のコンパイラが読み込み、外部ファイルの型を `defineProps` に使う `.vue` があると `slidev build` が壊れるためです
 

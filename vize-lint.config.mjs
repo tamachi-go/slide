@@ -4,9 +4,6 @@ export default {
   vue: {
     linter: {
       preset: 'happy-path',
-      rules: {
-        'script/no-required-prop-with-default': 'warn',
-      },
     },
   },
 }

@@ -9,7 +9,7 @@ const gopherSrc = assetUrl('/images/common/gopher_only.png')
     class="end-layout w-full h-full flex flex-col items-center justify-center relative overflow-hidden"
   >
     <div class="stripe" />
-    <img :src="gopherSrc" class="gopher relative z-10" />
+    <img :src="gopherSrc" class="gopher relative z-10" alt="" />
     <div class="content relative z-10 text-center mt-6">
       <slot />
     </div>

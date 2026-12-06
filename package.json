@@ -11,7 +11,7 @@
     "switch": "node scripts/switch-slide.ts",
     "gen": "node scripts/generate-slide.ts",
     "qr": "node scripts/generate-qr.ts",
-    "lint": "oxlint && vize lint -c vize-lint.config.mjs '**/*.vue'",
+    "lint": "oxlint --max-warnings 0 && vize lint -c vize-lint.config.mjs --max-warnings 0 '**/*.vue'",
     "lint:fix": "oxlint --fix && vize lint -c vize-lint.config.mjs --fix '**/*.vue'",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
