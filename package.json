@@ -11,6 +11,8 @@
     "switch": "node scripts/switch-slide.ts",
     "gen": "node scripts/generate-slide.ts",
     "qr": "node scripts/generate-qr.ts",
+    "check:overflow": "node scripts/check-overflow.ts",
+    "check:visual": "node scripts/check-visual.ts",
     "lint": "oxlint --max-warnings 0 && vize lint -c vize-lint.config.mjs --max-warnings 0 '**/*.vue'",
     "lint:fix": "oxlint --fix && vize lint -c vize-lint.config.mjs --fix '**/*.vue'",
     "fmt": "oxfmt",
@@ -26,10 +28,12 @@
   },
   "devDependencies": {
     "@types/node": "26.6.6",
+    "@types/pngjs": "6.0.5",
     "@types/qrcode": "1.5.6",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
     "playwright-chromium": "1.65.1",
+    "pngjs": "7.0.0",
     "vize": "0.839.0"
   }
 }
