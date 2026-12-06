@@ -15,7 +15,7 @@
     "lint:fix": "oxlint --fix && vize lint -c vize-lint.config.mjs --fix '**/*.vue'",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "typecheck": "tsc -p scripts/tsconfig.json && vize check"
+    "typecheck": "vize check --tsconfig scripts/tsconfig.json && vize check"
   },
   "dependencies": {
     "@slidev/cli": "53.1.0",
@@ -30,7 +30,6 @@
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
     "playwright-chromium": "1.65.1",
-    "typescript": "7.0.2",
     "vize": "0.839.0"
   }
 }

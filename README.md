@@ -19,13 +19,13 @@ npm install -g pnpm
 pnpm -v
 ```
 
-### Gitフック（誤字チェック・lint・整形）
+### Gitフック（誤字チェック・lint・整形・型チェック）
 
 コミット時に [lefthook](https://github.com/evilmartians/lefthook) でステージしたファイルに以下をかけます（CIの `cSpell`・`Lint` ワークフローと同じチェック）<br>
 
 - cSpell（誤字チェック）
 - oxlint・vize（lint。エラーがあるとコミットを止めます）
-- tsc・vize（型チェック。`.ts`・`.vue`・`tsconfig.json` をステージしたときだけ全体を見ます）
+- vize（型チェック。`.ts`・`.vue`・`tsconfig.json` をステージしたときだけ全体を見ます）
 - oxfmt（整形。整形した結果をそのままステージし直します）
 
 lefthook のバージョンは [mise](https://mise.jdx.dev) で `mise.toml` に固定しています。Node.js は mise も CI と同じ `.node-version` を読みます。Docker は不要です
@@ -47,25 +47,30 @@ pnpm install
 
 ## lint・整形・型チェック
 
-| ツール                                             | 対象                                                                                                 | 設定                    |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------- |
-| [oxlint](https://oxc.rs/docs/guide/usage/linter)   | `scripts/**/*.ts`・`*.mjs` と `.vue` の `<script>`                                                   | `.oxlintrc.json`        |
-| [vize](https://vizejs.dev)（Patina）               | `.vue`（テンプレートと Vue 固有の書き方）                                                            | `vize-lint.config.mjs`  |
-| [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `.vue`・`.ts`・`.mjs`・`.css`・JSON・YAML・README など（`slides/` は Slidev 独自の記法なので対象外） | `.oxfmtrc.json`         |
-| TypeScript 7（`tsc`）                              | `scripts/**/*.ts` の型チェック（Node で直接動かす前提）                                              | `scripts/tsconfig.json` |
-| vize（Canon）                                      | `.vue` の型チェック（テンプレート内の式も含む）                                                      | `tsconfig.json`         |
+| ツール                                             | 対象                                                                                                 | 設定                                     |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| [oxlint](https://oxc.rs/docs/guide/usage/linter)   | `scripts/**/*.ts`・`*.mjs` と `.vue` の `<script>`                                                   | `.oxlintrc.json`                         |
+| [vize](https://vizejs.dev)（Patina）               | `.vue`（テンプレートと Vue 固有の書き方）                                                            | `vize-lint.config.mjs`                   |
+| [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `.vue`・`.ts`・`.mjs`・`.css`・JSON・YAML・README など（`slides/` は Slidev 独自の記法なので対象外） | `.oxfmtrc.json`                          |
+| vize（Canon）                                      | `scripts/**/*.ts`・`.vue`（テンプレート内の式も含む）の型チェック                                    | `scripts/tsconfig.json`・`tsconfig.json` |
 
 ```bash
 pnpm run lint       # oxlint と vize で lint
 pnpm run lint:fix   # 自動で直せるものを直す
 pnpm run fmt        # oxfmt で整形
 pnpm run fmt:check  # 整形済みか確認だけする（CI と同じ）
-pnpm run typecheck  # tsc と vize で型チェック
+pnpm run typecheck  # vize で型チェック
 ```
 
 PR と `main` への push で `.github/workflows/lint.yml`（チェック名 `lint`）が `pnpm run lint`・`pnpm run typecheck`・`pnpm run fmt:check` を実行します。警告では落ちず、エラーがあるときだけ落ちます
 
-`components/` のコンポーネントは Slidev が自動で読み込み、その型定義（`components.d.ts`）は Git 管理外なので、`.vue` から別のコンポーネントに渡す props の型は型チェックで確かめていません
+型チェックは vize に同梱の TypeScript 7 で行います。`typescript` を直接 devDependencies に入れると、hoist された TypeScript 7 を Vue のコンパイラが読み込んで `slidev build` が壊れるため入れていません
+
+型チェックで見るのは tsconfig の `include` にあるパスだけです（`setup/` や `*.config.ts` を足すときは tsconfig も直してください）。次のものは見ません
+
+- Slidev が自動で読み込むコンポーネントに渡す props（型・必須の渡し忘れ）と、存在しないコンポーネント名（Slidev は型定義を出力しないため。明示的に import すれば props も見られます）
+- `<style>` の `v-bind`
+- `lang="ts"` のない `<script>`
 
 ## スライドの作成・切り替え
 

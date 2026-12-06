@@ -15,7 +15,7 @@ pre-commit:
     typecheck:
       # 型はファイルをまたぐので、ステージしたファイルだけでなく全体を見る
       glob:
-        - '*.{ts,mts,cts,vue}'
+        - '*.{ts,vue}'
         - '*tsconfig.json'
       run: mise exec -- pnpm run typecheck
     oxfmt:
