@@ -5,7 +5,7 @@ import { requireArgs } from './lib/args.ts'
 
 const [name] = requireArgs(1, [
   '使い方: pnpm run gen -- <スライド名>',
-  '例:     pnpm run gen -- 20260820',
+  '例:     pnpm run gen -- 20261218',
 ])
 
 const filePath = `slides/${name}.md`
@@ -29,7 +29,7 @@ title: tamachi.go_#0
 layout: Cover
 ---
 
-# tamachi.go #1
+# tamachi.go #0
 
 YYYY-MM-DD(DAY) hh:mm〜
 

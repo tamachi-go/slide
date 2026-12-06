@@ -74,11 +74,11 @@ PR と `main` への push で `.github/workflows/lint.yml`（チェック名 `li
 
 ## スライドの作成・切り替え
 
-スライドは `slides/<名前>.md` として1本ずつ管理し、実行時の入口となる `slides.md`（Git管理外）を `switch` コマンドで切り替えます
+スライドは `slides/<名前>.md` として1本ずつ管理し、実行時の入口となる `slides.md`（Git管理外）を `switch` コマンドで切り替えます。名前は開催日の `YYYYMMDD` にします
 
 ```bash
-pnpm run gen -- 2026-08-20-tamachi-go-01      # slides/2026-08-20-tamachi-go-01.md を新規作成
-pnpm run switch -- 2026-08-20-tamachi-go-01   # slides.md をそのファイルに切り替え
+pnpm run gen -- 20261218      # slides/20261218.md を新規作成
+pnpm run switch -- 20261218   # slides.md をそのファイルに切り替え
 ```
 
 ## レイアウト
@@ -103,6 +103,8 @@ formatterの `layout` に指定して使います（`pnpm run gen` で生成さ�
 | `--tamachi-teal-pale` | `#d6f6fa` | `Section` のティール背景に載せる補足文                                                                                      |
 
 `public/` の画像をレイアウト・コンポーネントから参照するときは `utils/asset-url.ts` の `assetUrl('/images/...')` を import して使います（GitHub Pages では `/slide/slides/<名前>/` 配下に置かれるため、ビルド時の `BASE_URL` を前に付けます）。`utils/` を `components/` に置かないのは、Slidev が `components/` の `.ts` もコンポーネントとして自動登録するためです
+
+スライドで画像を出すコンポーネント（`ImageCenter`・`SplitImage`・`RecentEvent`・`EnquetePr`）には `alt` を渡します。省略すると空の `alt`（装飾扱い）になり、読み上げで飛ばされます（型チェックでも気づけません）
 
 通常レイアウトの本文サイズは `1.6rem` で、`tamachi.goとは` の本文に合わせています表を含むスライドは Slidev 標準の `1.1rem` です
 

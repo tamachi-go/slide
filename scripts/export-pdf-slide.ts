@@ -5,7 +5,7 @@ import { runCommand } from './lib/spawn.ts'
 
 const [name] = requireArgs(1, [
   '使い方: pnpm run export -- <ファイル名>',
-  '例:     pnpm run export -- 2026-08-20-tamachi-go-01',
+  '例:     pnpm run export -- 20260820',
 ])
 
 mkdirSync('output', { recursive: true })
