@@ -29,7 +29,7 @@ title: tamachi.go_#0
 layout: Cover
 ---
 
-# tamachi.go #1
+# tamachi.go #0
 
 YYYY-MM-DD(DAY) hh:mm〜
 
