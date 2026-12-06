@@ -17,7 +17,7 @@ const showHashtag = computed(() => !layoutsWithoutHashtag.has(currentLayout.valu
   right: 28px;
   bottom: 18px;
   z-index: 50;
-  color: #00232a;
+  color: var(--tamachi-ink);
   font-size: 16px;
   font-weight: 700;
 }

@@ -14,7 +14,7 @@ withDefaults(
 </script>
 
 <template>
-  <div v-if="compact" class="mt-1 flex gap-8 text-lg text-[#008ca6]">
+  <div v-if="compact" class="mt-1 flex gap-8 text-lg text-[color:var(--tamachi-teal-dark)]">
     <span>SSID <code class="text-xl">{{ ssid }}</code></span>
     <span>PASS <code class="text-xl">{{ pass }}</code></span>
   </div>

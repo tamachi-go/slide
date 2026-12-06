@@ -93,10 +93,14 @@ formatterの `layout` に指定して使います（`pnpm run gen` で生成さ�
 | `End`        | 締めのスライド                                               |
 | （指定なし） | 通常の本文スライド（`style.css` でブランドカラーを適用済み） |
 
-配色はロゴ（`public/images/common/square.png`）から抽出したブランドカラーです
+配色は `style.css` の `:root` に CSS 変数として定義しています。色を変えるときはここだけ直し、レイアウト・コンポーネントでは `var(--tamachi-teal)` のように参照します（UnoCSS のクラスでは `text-[color:var(--tamachi-teal-dark)]`）
 
-- ティール `#00bfcf`
-- 濃いティール `#008ca6`
+| 変数                  | 色        | 用途                                                                                                     |
+| --------------------- | --------- | -------------------------------------------------------------------------------------------------------- |
+| `--tamachi-teal`      | `#00bfcf` | ロゴ（`public/images/common/square.png`）の色。見出しの下線・`Section` の背景・`Cover`／`End` の斜めの帯 |
+| `--tamachi-teal-dark` | `#008ca6` | ロゴの色。小見出し・リンク・`Cover`／`End` の補足文・表紙のハッシュタグ・`Section` の左端の線            |
+| `--tamachi-ink`       | `#00232a` | 見出しと右下のハッシュタグの文字色                                                                       |
+| `--tamachi-teal-pale` | `#d6f6fa` | `Section` のティール背景に載せる補足文                                                                   |
 
 通常レイアウトの本文サイズは `1.6rem` で、`tamachi.goとは` の本文に合わせています表を含むスライドは Slidev 標準の `1.1rem` です
 

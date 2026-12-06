@@ -27,7 +27,12 @@ const hashtagQrSrc = `${import.meta.env.BASE_URL}images/common/hashtag_qr.png`
 .stripe {
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, #00bfcf 0%, #00bfcf 38%, transparent 38.5%);
+  background: linear-gradient(
+    135deg,
+    var(--tamachi-teal) 0%,
+    var(--tamachi-teal) 38%,
+    transparent 38.5%
+  );
   opacity: 0.12;
 }
 
@@ -43,13 +48,13 @@ const hashtagQrSrc = `${import.meta.env.BASE_URL}images/common/hashtag_qr.png`
 .content :deep(h1) {
   font-size: 3rem;
   font-weight: 800;
-  color: #00232a;
+  color: var(--tamachi-ink);
   line-height: 1.2;
   margin: 0;
 }
 
 .content :deep(p) {
   font-size: 1.25rem;
-  color: #008ca6;
+  color: var(--tamachi-teal-dark);
 }
 </style>
