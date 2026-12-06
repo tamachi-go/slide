@@ -64,9 +64,9 @@ pnpm run typecheck  # vize で型チェック
 
 PR と `main` への push で `.github/workflows/lint.yml`（チェック名 `lint`）が `pnpm run lint`・`pnpm run typecheck`・`pnpm run fmt:check` を実行します。警告では落ちず、エラーがあるときだけ落ちます
 
-型チェックは vize に同梱の TypeScript 7 で行います。`typescript` を直接 devDependencies に入れると、hoist された TypeScript 7 を Vue のコンパイラが読み込んで `slidev build` が壊れるため入れていません
+型チェックは vize が依存として入れる TypeScript 7（ネイティブ版）で行います。`typescript` は直接 devDependencies に入れていません。入れると hoist された TypeScript 7 を Vue のコンパイラが読み込み、外部ファイルの型を `defineProps` に使う `.vue` があると `slidev build` が壊れるためです
 
-型チェックで見るのは tsconfig の `include` にあるパスだけです（`setup/` や `*.config.ts` を足すときは tsconfig も直してください）。次のものは見ません
+型チェックで見るのは tsconfig の `include` にあるパスと、そこから import されるファイルです（`setup/` や `*.config.ts` を足すときは tsconfig も直してください）。次のものは見ません
 
 - Slidev が自動で読み込むコンポーネントに渡す props（型・必須の渡し忘れ）と、存在しないコンポーネント名（Slidev は型定義を出力しないため。明示的に import すれば props も見られます）
 - `<style>` の `v-bind`
