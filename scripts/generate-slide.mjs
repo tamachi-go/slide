@@ -14,7 +14,9 @@ const filePath = `slides/${name}.md`
 
 if (existsSync(filePath)) {
   const rl = createInterface({ input: process.stdin, output: process.stdout })
-  const answer = await new Promise(resolve => rl.question(`"${filePath}" は既に存在します。上書きしますか？ (y/N): `, resolve))
+  const answer = await new Promise(resolve =>
+    rl.question(`"${filePath}" は既に存在します。上書きしますか？ (y/N): `, resolve),
+  )
   rl.close()
 
   if (!/^y(es)?$/i.test(answer)) {
