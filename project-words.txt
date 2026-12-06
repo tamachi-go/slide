@@ -39,3 +39,4 @@ networkidle
 requestfailed
 attributify
 frontmatter
+worktrees
