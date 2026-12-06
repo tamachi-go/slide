@@ -1,0 +1,74 @@
+name: Slide check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  overflow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: pnpm/action-setup@v6.1.1
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Check that nothing is cut off
+        run: pnpm run check:overflow
+
+  visual:
+    runs-on: ubuntu-latest
+    steps:
+      # PR のマージコミットの1つ目の親（HEAD^1）がマージ先の今の先端で、それと比べる
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 2
+
+      - uses: pnpm/action-setup@v6.1.1
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      # 本文を変える PR では差が出るのが正しいので、差あり（終了コード 3）は落とさず Artifact と summary に残す。
+      # それ以外の 0 でない終了コード（比べられなかった・Node ごと落ちた）は落とす
+      - name: Compare with the base branch
+        run: |
+          set +e
+          pnpm run check:visual -- HEAD^1
+          code=$?
+          if [ "$code" -eq 3 ]; then
+            echo "::warning title=見た目の差::マージ先と見た目の差があります。Summary と Artifact slides-visual-diff を確認してください"
+            exit 0
+          fi
+          exit "$code"
+
+      # 読み込めない画像などで終了コード 2 になったときも、差分の画像があれば残す
+      - if: ${{ !cancelled() && hashFiles('output/visual/**') != '' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: slides-visual-diff
+          path: output/visual/
