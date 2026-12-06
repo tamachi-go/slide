@@ -1,9 +1,10 @@
 <script setup lang="ts">
-const { path } = defineProps<{
+const { path, alt = '' } = defineProps<{
   path: string
+  alt?: string
 }>()
 </script>
 
 <template>
-  <ImageCenter classes="h-420px" :path="path" />
+  <ImageCenter classes="h-420px" :path="path" :alt="alt" />
 </template>
