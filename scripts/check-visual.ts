@@ -7,11 +7,12 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Browser } from 'playwright-chromium'
 import { diffPng } from './lib/png-diff.ts'
@@ -86,12 +87,16 @@ async function capture(
       if (total === 0) throw new CheckError(`${projectDir} の ${deck} のスライドが 0 枚です`)
       const images: Buffer[] = []
       // デッキの全スライドが最初から読み込まれるので、読み込みの失敗はデッキ全体として1回だけ出す
-      const seen = new Set<string>()
+      const seen = new Map<string, number>()
       for (let no = 1; no <= total; no++) {
-        for (const problem of await openSlide(page, server.origin, deck, no)) seen.add(problem)
+        for (const problem of await openSlide(page, server.origin, deck, no)) {
+          if (!seen.has(problem)) seen.set(problem, no)
+        }
         images.push(await page.screenshot())
       }
-      for (const problem of seen) broken.push(`${deck} デッキ全体: ${problem}`)
+      for (const [problem, no] of seen) {
+        broken.push(`${deck} デッキ全体: ${problem}（最初に見つけたのはスライド ${no}）`)
+      }
       shots.set(deck, images)
     }
     await page.context().close()
@@ -193,23 +198,34 @@ function removeWorktree(dir: string): boolean {
   return false
 }
 
-// kill -9 などで後片付けできなかった前回の一時 worktree を消す（動いている別の実行のものは残す）
-function removeStaleBaseDirs(): void {
-  const list = spawnSync('git', ['worktree', 'list', '--porcelain'], { encoding: 'utf-8' })
-  for (const line of list.stdout.split('\n')) {
-    const dir = line.startsWith('worktree ') ? line.slice('worktree '.length) : ''
-    if (!new RegExp(`/${WORK_PREFIX}[^/]+/base$`).test(dir)) continue
-    const workDir = dirname(dir)
-    let pid = 0
-    try {
-      pid = Number(readFileSync(join(workDir, 'pid'), 'utf-8'))
-    } catch {
-      // pid を書く前に止まったもの
+// kill -9 などで後片付けできなかった前回の一時 worktree を知らせる。
+// 消すのは人に任せる（似た名前の別の worktree を巻き込まないよう、自動では消さない）
+function warnStaleBaseDirs(): void {
+  try {
+    const tmp = realpathSync(tmpdir())
+    const list = spawnSync('git', ['worktree', 'list', '--porcelain'], { encoding: 'utf-8' })
+    const stale: string[] = []
+    for (const entry of list.stdout.split('\n\n')) {
+      const dir = entry.match(/^worktree (.+)$/m)?.[1]
+      if (!dir || basename(dir) !== 'base') continue
+      const workDir = dirname(dir)
+      if (dirname(workDir) !== tmp || !basename(workDir).startsWith(WORK_PREFIX)) continue
+      let pid: number
+      try {
+        pid = Number(readFileSync(join(workDir, 'pid'), 'utf-8'))
+      } catch {
+        continue
+      }
+      if (!pid || isAlive(pid)) continue
+      const force = /^locked/m.test(entry) ? '-f -f' : '--force'
+      stale.push(`  git worktree remove ${force} ${dir} && rm -rf ${workDir}`)
     }
-    if (pid && isAlive(pid)) continue
-    console.error(`前回の一時 worktree ${dir} を消します`)
-    removeWorktree(dir)
-    rmSync(workDir, { recursive: true, force: true })
+    if (stale.length > 0) {
+      console.error('警告: 前回の一時 worktree が残っています。次のコマンドで消してください')
+      for (const line of stale) console.error(line)
+    }
+  } catch (error) {
+    console.error('警告: 前回の一時 worktree を確かめられませんでした', error)
   }
 }
 
@@ -222,7 +238,7 @@ function isAlive(pid: number): boolean {
   }
 }
 
-removeStaleBaseDirs()
+warnStaleBaseDirs()
 rmSync(OUTPUT_DIR, { recursive: true, force: true })
 const workDir = mkdtempSync(join(tmpdir(), WORK_PREFIX))
 writeFileSync(join(workDir, 'pid'), String(process.pid))
@@ -274,7 +290,6 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
 process.on('uncaughtException', error => void abort(error))
 process.on('unhandledRejection', error => void abort(error))
 
-let exitCode = EXIT_ERROR
 try {
   const sha = git(['rev-parse', '--verify', `${ref}^{commit}`])
   git(['worktree', 'add', '--detach', baseDir, sha])
@@ -299,11 +314,11 @@ try {
   report(rows, sha)
   for (const problem of base.broken) console.error(`比較元で読み込めないもの: ${problem}`)
   for (const problem of current.broken) console.error(`読み込めないもの: ${problem}`)
-  if (current.broken.length === 0) exitCode = rows.length === 0 ? EXIT_SAME : EXIT_CHANGED
+  if (current.broken.length === 0) process.exitCode = rows.length === 0 ? EXIT_SAME : EXIT_CHANGED
 } catch (error) {
   console.error(error instanceof CheckError ? error.message : error)
 } finally {
   await browser?.close().catch(() => {})
-  if (!cleanup()) exitCode = EXIT_ERROR
+  if (!cleanup()) process.exitCode = EXIT_ERROR
 }
-process.exit(exitCode)
+process.exit()
