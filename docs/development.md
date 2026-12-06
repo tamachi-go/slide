@@ -6,7 +6,7 @@ Gitフックと CI のチェック（誤字・整形など）はスライドを�
 
 ## 事前準備
 
-pnpmで管理しているので入っていない場合は入れておいてください
+pnpm で管理しているので入っていない場合は入れておいてください
 
 ```bash
 npm install -g pnpm
@@ -49,7 +49,7 @@ pnpm run fmt:check  # 整形済みか確認だけする（CI と同じ）
 pnpm run typecheck  # vize で型チェック
 ```
 
-oxlint・vize ともに `--max-warnings 0` で、警告が1件でもあれば落ちます。CI の [`lint`](./ci.md#lint) は `pnpm run lint`・`pnpm run typecheck`・`pnpm run fmt:check` の3つを実行します
+oxlint・vize ともに `--max-warnings 0` で、警告が1件でもあれば落ちます。CI の [`lint`](./ci.md#lint) も同じコマンドを実行します
 
 型チェックは vize が依存として入れる TypeScript 7（ネイティブ版）で行います。`typescript` は直接 devDependencies に入れていません。入れると hoist された TypeScript 7 を Vue のコンパイラが読み込み、外部ファイルの型を `defineProps` に使う `.vue` があると `slidev build` が壊れるためです
 

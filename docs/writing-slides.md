@@ -21,7 +21,7 @@ pnpm run dev
 `http://localhost:3030` で確認できます<br>
 `switch` で指定したファイルを編集すると反映されます
 
-文字・画像が切れていないかは `pnpm run check:overflow` で確かめられます（PR では CI でも動きます）。詳しくは [はみ出し・見た目の確認](./checks.md) を参照してください
+文字・画像が切れていないかは `pnpm run check:overflow` で確かめられます（PR では CI でも動きます）。初回は playwright の Chromium を入れておきます（[入れ方と仕組み](./checks.md#共通の動き)）。詳しくは [はみ出し・見た目の確認](./checks.md) を参照してください
 
 `main` にマージすると `https://tamachi-go.github.io/slide/slides/<名前>/` に公開されます（[deploy-pages](./ci.md#deploy-pagesgithub-pages-への公開)）
 
@@ -93,6 +93,6 @@ pnpm run export -- <名前> # output/<名前>.pdf にエクスポート
 ```
 
 書き出すのは `switch` で切り替えた `slides.md` のスライドです。`<名前>` は出力先のファイル名にだけ使うので、先に `pnpm run switch -- <名前>` で切り替えてください<br>
-playwright の Chromium を使うので、初回は `pnpm exec playwright install chromium` が要ります（`check:overflow`・`check:visual` も同じです）
+playwright の Chromium を使うので、初回は入れておきます（[入れ方](./checks.md#共通の動き)）
 
 CI でも `slides/` を変えた PR で PDF を作ります（[export-pdf](./ci.md#export-pdf)）

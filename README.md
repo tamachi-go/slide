@@ -11,7 +11,7 @@
 ## はじめかた
 
 pnpm と [mise](https://mise.jdx.dev) が入っていれば、clone 後に以下でスライドを書き始められます<br>
-各コマンドの説明は [開発の手引き](docs/development.md)、スライドの書き方は [スライドの書き方](docs/writing-slides.md) を参照してください
+セットアップ（`pnpm install` まで）は [開発の手引き](docs/development.md)、`gen` 以降は [スライドの書き方](docs/writing-slides.md) を参照してください
 
 ```bash
 mise install                   # lefthook・Node.js（.node-version の版）を入れる
