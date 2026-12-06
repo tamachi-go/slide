@@ -12,6 +12,12 @@ pre-commit:
     vize:
       glob: '*.vue'
       run: mise exec -- pnpm exec vize lint -c vize-lint.config.mjs {staged_files}
+    typecheck:
+      # 型はファイルをまたぐので、ステージしたファイルだけでなく全体を見る
+      glob:
+        - '*.{ts,vue}'
+        - '*tsconfig.json'
+      run: mise exec -- pnpm run typecheck
     oxfmt:
       run: mise exec -- pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true

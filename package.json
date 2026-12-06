@@ -14,7 +14,8 @@
     "lint": "oxlint && vize lint -c vize-lint.config.mjs '**/*.vue'",
     "lint:fix": "oxlint --fix && vize lint -c vize-lint.config.mjs --fix '**/*.vue'",
     "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check"
+    "fmt:check": "oxfmt --check",
+    "typecheck": "vize check --tsconfig scripts/tsconfig.json && vize check"
   },
   "dependencies": {
     "@slidev/cli": "53.1.0",
