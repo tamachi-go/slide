@@ -1,0 +1,56 @@
+# CI
+
+GitHub Actions のワークフロー（`.github/workflows/`）と、GitHub Pages での公開、依存関係の更新の仕組みをまとめています<br>
+手元で同じチェックを動かす方法は [開発の手引き](./development.md) と [はみ出し・見た目の確認](./checks.md) を参照してください
+
+## build
+
+すべての PR で `.github/workflows/build.yml`（チェック名 `build`）が `pnpm run build:all` を実行し、GitHub Pages と同じ手順で全スライドがビルドできるかを確認します（公開はしません）<br>
+Renovate の依存関係更新 PR で Slidev が壊れていないかもここで検知できます
+
+## lint
+
+PR と `main` への push で `.github/workflows/lint.yml`（チェック名 `lint`）が `pnpm run lint`・`pnpm run typecheck`・`pnpm run fmt:check` を実行します<br>
+各ツールの対象・設定と、警告の扱いは [lint・整形・型チェック](./development.md#lint整形型チェック) を参照してください
+
+## cspell
+
+PR と `main` への push で `.github/workflows/cspell.yml`（チェック名 `cspell`）が [cspell-action](https://github.com/streetsidesoftware/cspell-action) で `cspell.config.yaml` の設定どおりに、変更のあったファイルの誤字を確かめます（cspell-action の既定の `incremental_files_only`）<br>
+辞書に単語を足すときは [誤字対策](./development.md#誤字対策) を参照してください
+
+## slide-check
+
+PR では `.github/workflows/slide-check.yml` が [`check:overflow`・`check:visual`](./checks.md) の両方を動かします（どちらもすべての PR。スタイル・コンポーネント・依存の更新でも見た目が変わるため）
+
+- チェック名 `overflow`: `pnpm run check:overflow` を実行し、はみ出しがあれば落ちます
+- チェック名 `visual`: `pnpm run check:visual -- HEAD^1` でマージ先の今の先端（PR のマージコミットの1つ目の親）と比べます。本文を変える PR では差が出るのが正しいので、差あり（終了コード 3）では落とさず、「見た目の差」の warning を出し、ジョブの Summary に一覧を出し、画像を Artifact `slides-visual-diff` に残します。それ以外の失敗では落ちます
+
+落ちた・差が出たときの見方は [はみ出し・見た目の確認](./checks.md#落ちた差が出たとき) を参照してください
+
+## export-pdf
+
+`slides/` に変更のあった push / PR では `.github/workflows/export-pdf.yml` が変更されたスライドだけを PDF にエクスポートし、Actions の実行結果に Artifact `slides-pdf` として添付します<br>
+全件まとめて出力したい場合は Actions タブから `Export PDF` を手動実行（`workflow_dispatch`）してください
+
+## deploy-pages（GitHub Pages への公開）
+
+`main` に push すると GitHub Actions（`.github/workflows/deploy-pages.yml`）が `pnpm run build:all` で `slides/` 配下の全イベントをビルドし、GitHub Pages にアーカイブとして公開します<br>
+Actions タブから `Deploy to GitHub Pages` を手動実行（`workflow_dispatch`）しても公開できます
+
+- 一覧: `https://tamachi-go.github.io/slide/`
+- 各イベント: `https://tamachi-go.github.io/slide/slides/<名前>/`
+
+初回のみ、リポジトリの Settings → Pages → Source を **GitHub Actions** に設定してください
+
+## 依存関係の更新
+
+- [Renovate](https://docs.renovatebot.com)（設定は [`renovate.json`](../renovate.json)、共通設定は [tamachi-go/.github の renovate-config.json](https://github.com/tamachi-go/.github/blob/main/renovate-config.json)）: npm パッケージ・`package.json` の `packageManager`（pnpm）・`.node-version` の Node.js・`mise.toml` の lefthook を更新します。PR は月曜 0〜12 時台（JST）に作られ、状況は「Dependency Dashboard」issue で確認できます
+  - リリースから 7 日（npm パッケージのメジャーは pnpm も含めて 14 日）経つまで PR を作りません。`.node-version` の Node.js は 7 日待ち、LTS のバージョンにだけ上げます。脆弱性修正は待たずに作ります
+  - Slidev（`@slidev/*`）はまとめて 1 PR、devDependencies のマイナー・パッチもまとめて 1 PR にします。`@types/node` のメジャー更新は Dependency Dashboard で承認したときだけ作ります
+- Dependabot（[`.github/dependabot.yml`](../.github/dependabot.yml)）: GitHub Actions のみ。action を上げる PR で `.github/workflows/actions.lock` も一緒に再生成するため
+
+Renovate・Dependabot の PR を受けたら、次の順に見ます
+
+1. `build`・`lint` が通っているか（Slidev などが壊れていないか）
+2. `slide-check` の `overflow` が通り、`visual` に差がないか（依存の更新では本文は変わらないので、差がないのが普通です）
+3. 差があれば Artifact `slides-visual-diff` の画像で、どのスライドがどう変わったかを確かめる
