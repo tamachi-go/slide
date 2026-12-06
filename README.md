@@ -49,10 +49,10 @@ pnpm install
 
 | ツール                                             | 対象                                                                                                 | 設定                                     |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| [oxlint](https://oxc.rs/docs/guide/usage/linter)   | `scripts/**/*.ts`・`*.mjs` と `.vue` の `<script>`                                                   | `.oxlintrc.json`                         |
+| [oxlint](https://oxc.rs/docs/guide/usage/linter)   | `scripts/**/*.ts`・`utils/**/*.ts`・`*.mjs` と `.vue` の `<script>`                                  | `.oxlintrc.json`                         |
 | [vize](https://vizejs.dev)（Patina）               | `.vue`（テンプレートと Vue 固有の書き方）                                                            | `vize-lint.config.mjs`                   |
 | [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `.vue`・`.ts`・`.mjs`・`.css`・JSON・YAML・README など（`slides/` は Slidev 独自の記法なので対象外） | `.oxfmtrc.json`                          |
-| vize（Canon）                                      | `scripts/**/*.ts`・`.vue`（テンプレート内の式も含む）の型チェック                                    | `scripts/tsconfig.json`・`tsconfig.json` |
+| vize（Canon）                                      | `scripts/**/*.ts`・`utils/**/*.ts`・`.vue`（テンプレート内の式も含む）の型チェック                   | `scripts/tsconfig.json`・`tsconfig.json` |
 
 ```bash
 pnpm run lint       # oxlint と vize で lint
@@ -95,12 +95,12 @@ formatterの `layout` に指定して使います（`pnpm run gen` で生成さ�
 
 配色は `style.css` の `:root` に CSS 変数として定義しています。色を変えるときはここだけ直し、レイアウト・コンポーネントでは `var(--tamachi-teal)` のように参照します（UnoCSS のクラスでは `text-[color:var(--tamachi-teal-dark)]`）
 
-| 変数                  | 色        | 用途                                                                                                     |
-| --------------------- | --------- | -------------------------------------------------------------------------------------------------------- |
-| `--tamachi-teal`      | `#00bfcf` | ロゴ（`public/images/common/square.png`）の色。見出しの下線・`Section` の背景・`Cover`／`End` の斜めの帯 |
-| `--tamachi-teal-dark` | `#008ca6` | ロゴの色。小見出し・リンク・`Cover`／`End` の補足文・表紙のハッシュタグ・`Section` の左端の線            |
-| `--tamachi-ink`       | `#00232a` | 見出しと右下のハッシュタグの文字色                                                                       |
-| `--tamachi-teal-pale` | `#d6f6fa` | `Section` のティール背景に載せる補足文                                                                   |
+| 変数                  | 色        | 用途                                                                                                                        |
+| --------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `--tamachi-teal`      | `#00bfcf` | ロゴ（`public/images/common/square.png`）の色。見出しの下線・`Section` の背景・`Cover`／`End` の斜めの帯                    |
+| `--tamachi-teal-dark` | `#008ca6` | ロゴの色。小見出し・リンク・`Cover`／`End` の補足文・表紙のハッシュタグ・`WifiInfo` の `compact` 表示・`Section` の左端の線 |
+| `--tamachi-ink`       | `#00232a` | 見出しと右下のハッシュタグの文字色                                                                                          |
+| `--tamachi-teal-pale` | `#d6f6fa` | `Section` のティール背景に載せる補足文                                                                                      |
 
 `public/` の画像をレイアウト・コンポーネントから参照するときは `utils/asset-url.ts` の `assetUrl('/images/...')` を import して使います（GitHub Pages では `/slide/slides/<名前>/` 配下に置かれるため、ビルド時の `BASE_URL` を前に付けます）。`utils/` を `components/` に置かないのは、Slidev が `components/` の `.ts` もコンポーネントとして自動登録するためです
 

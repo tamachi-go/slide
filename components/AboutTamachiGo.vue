@@ -5,7 +5,7 @@ const { note = '' } = defineProps<{
 </script>
 
 <template>
-  <SplitImage path="/images/common/tamachi_area.png">
+  <SplitImage path="/images/common/tamachi_area.png" alt="田町駅を中心に半径約20kmの円を描いた地図">
     <div class="text-[1.6rem]">
       田町駅から半径約20km(20060102150405nm)の<br />Golangコミュニティ
       <ul>

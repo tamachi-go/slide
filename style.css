@@ -2,7 +2,7 @@
   /* ロゴ（public/images/common/square.png）から抽出した色 */
   --tamachi-teal: #00bfcf;
   --tamachi-teal-dark: #008ca6;
-  /* ロゴにはない。見出しの文字色と、Section のティール背景に載せる補足文の色 */
+  /* ロゴにはない色 */
   --tamachi-ink: #00232a;
   --tamachi-teal-pale: #d6f6fa;
 }
