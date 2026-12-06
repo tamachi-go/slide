@@ -1,13 +1,11 @@
 #!/usr/bin/env node
 import { existsSync, writeFileSync } from 'node:fs'
+import { requireArgs } from './lib/args.ts'
 
-const name = process.argv.slice(2).find(arg => arg !== '--')
-
-if (!name) {
-  console.error('使い方: pnpm run switch -- <スライド名>')
-  console.error('例:     pnpm run switch -- 2026-08-20-tamachi-go-01')
-  process.exit(1)
-}
+const [name] = requireArgs(1, [
+  '使い方: pnpm run switch -- <スライド名>',
+  '例:     pnpm run switch -- 2026-08-20-tamachi-go-01',
+])
 
 const filePath = `slides/${name}.md`
 

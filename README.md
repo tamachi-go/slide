@@ -46,11 +46,11 @@ pnpm install
 
 ## lint・整形
 
-| ツール                                             | 対象                                                                                          | 設定                   |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------- |
-| [oxlint](https://oxc.rs/docs/guide/usage/linter)   | `scripts/*.mjs` と `.vue` の `<script>`                                                       | `.oxlintrc.json`       |
-| [vize](https://vizejs.dev)（Patina）               | `.vue`（テンプレートと Vue 固有の書き方）                                                     | `vize-lint.config.mjs` |
-| [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `.vue`・`.mjs`・`.css`・JSON・YAML・README など（`slides/` は Slidev 独自の記法なので対象外） | `.oxfmtrc.json`        |
+| ツール                                             | 対象                                                                                                 | 設定                   |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------- |
+| [oxlint](https://oxc.rs/docs/guide/usage/linter)   | `scripts/**/*.ts`・`*.mjs` と `.vue` の `<script>`                                                   | `.oxlintrc.json`       |
+| [vize](https://vizejs.dev)（Patina）               | `.vue`（テンプレートと Vue 固有の書き方）                                                            | `vize-lint.config.mjs` |
+| [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `.vue`・`.ts`・`.mjs`・`.css`・JSON・YAML・README など（`slides/` は Slidev 独自の記法なので対象外） | `.oxfmtrc.json`        |
 
 ```bash
 pnpm run lint       # oxlint と vize で lint
