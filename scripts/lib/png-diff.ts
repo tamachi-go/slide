@@ -9,8 +9,6 @@ export interface PngDiff {
   image: Buffer | null
 }
 
-// 差分の画像では、チャネルの差が strongDelta を超えるピクセルを赤、それ以下の差を橙、
-// 差のないところを比較元を薄くした灰色で描く
 export function diffPng(base: Buffer, current: Buffer, strongDelta: number): PngDiff {
   const a = PNG.sync.read(base)
   const b = PNG.sync.read(current)

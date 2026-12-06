@@ -53,15 +53,15 @@ jobs:
       - name: Install Playwright browser
         run: pnpm exec playwright install --with-deps chromium
 
-      # 本文を変える PR では差が出るのが正しいので、差があっても落とさず Artifact と summary に残す。
-      # 比べられなかったとき（終了コード 2）だけ落とす
+      # 本文を変える PR では差が出るのが正しいので、差あり（終了コード 3）は落とさず Artifact と summary に残す。
+      # それ以外の 0 でない終了コード（比べられなかった・Node ごと落ちた）は落とす
       - name: Compare with the base branch
         id: visual
         run: |
           set +e
-          node scripts/check-visual.ts HEAD^1
+          pnpm run check:visual -- HEAD^1
           code=$?
-          if [ "$code" -eq 1 ]; then
+          if [ "$code" -eq 3 ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "::warning title=見た目の差::マージ先と見た目の差があります。Summary と Artifact slides-visual-diff を確認してください"
             exit 0

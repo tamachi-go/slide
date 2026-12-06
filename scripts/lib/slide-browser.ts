@@ -4,7 +4,7 @@ import { readdirSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import type { AddressInfo } from 'node:net'
 import { extname, join, normalize, sep } from 'node:path'
-import { chromium, type Browser, type Page } from 'playwright-chromium'
+import { chromium, type Browser, type Page, type Request, type Response } from 'playwright-chromium'
 
 // slidev の既定の canvas（canvasWidth 980・aspectRatio 16/9）と、`slidev export` の既定の scale
 export const SLIDE_WIDTH = 980
@@ -36,7 +36,13 @@ export interface DistServer {
 export async function serveDist(distDir: string): Promise<DistServer> {
   const root = normalize(distDir)
   const server = createServer(async (req, res) => {
-    const pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname)
+    let pathname: string
+    try {
+      pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname)
+    } catch {
+      res.writeHead(400).end()
+      return
+    }
     if (!pathname.startsWith(PAGES_BASE)) {
       res.writeHead(404).end()
       return
@@ -87,7 +93,7 @@ export async function newSlidePage(browser: Browser): Promise<Page> {
 }
 
 function slideUrl(origin: string, deck: string, no: number): string {
-  // `slidev export --per-slide` と同じ URL。`print` を付けるとナビゲーションなどの UI が消える
+  // `slidev export` と同じ print=true の表示。ナビゲーションなどの UI が消える
   return `${origin}${PAGES_BASE}slides/${deck}/?print=true#/${no}`
 }
 
@@ -96,17 +102,48 @@ export async function countSlides(page: Page, origin: string, deck: string): Pro
   return page.locator('#slideshow > .slidev-page').count()
 }
 
-// `slidev export` の待ち方に、Web フォントと画像のデコード待ちを足したもの
-export async function openSlide(page: Page, origin: string, deck: string, no: number) {
+// `slidev export` の待ち方に、Web フォントと画像のデコード待ちを足したもの。
+// 読み込めなかったもの（dist への 4xx・通信の失敗、表示できない画像）を返す
+export async function openSlide(
+  page: Page,
+  origin: string,
+  deck: string,
+  no: number,
+): Promise<string[]> {
   // ハッシュだけ違う URL への goto は読み込み直しにならず、前のスライドからの遷移の途中が写るため
   await page.goto('about:blank')
-  await page.goto(slideUrl(origin, deck, no), { waitUntil: 'networkidle' })
-  const slide = page.locator(`[data-slidev-no="${no}"]`)
-  await slide.waitFor()
-  await page.waitForFunction(() => !document.querySelector('.slidev-slide-loading'))
-  await page.evaluate(async () => {
-    await document.fonts.ready
-    await Promise.all(Array.from(document.images, image => image.decode().catch(() => undefined)))
-  })
-  return slide
+  const broken = new Set<string>()
+  const local = (url: string) => (url.startsWith(origin) ? url.slice(origin.length) : null)
+  const onResponse = (response: Response) => {
+    const path = local(response.url())
+    if (path && response.status() >= 400) broken.add(`${response.status()} ${path}`)
+  }
+  const onFailed = (request: Request) => {
+    const path = local(request.url())
+    if (path) broken.add(`読み込めない ${path}（${request.failure()?.errorText ?? ''}）`)
+  }
+  page.on('response', onResponse)
+  page.on('requestfailed', onFailed)
+  try {
+    await page.goto(slideUrl(origin, deck, no), { waitUntil: 'networkidle' })
+    await page.locator(`[data-slidev-no="${no}"]`).waitFor()
+    await page.waitForFunction(() => !document.querySelector('.slidev-slide-loading'))
+    const brokenImages = await page.evaluate(async () => {
+      await document.fonts.ready
+      await Promise.all(Array.from(document.images, image => image.decode().catch(() => {})))
+      return Array.from(document.images)
+        .filter(image => image.complete && image.naturalWidth === 0)
+        .map(image => image.currentSrc || image.src)
+    })
+    for (const src of brokenImages) {
+      const path = local(src)
+      if (![...broken].some(entry => path && entry.includes(path))) {
+        broken.add(`表示できない画像 ${path ?? src}`)
+      }
+    }
+  } finally {
+    page.off('response', onResponse)
+    page.off('requestfailed', onFailed)
+  }
+  return [...broken]
 }

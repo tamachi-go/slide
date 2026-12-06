@@ -36,3 +36,4 @@ Renée
 lefthook
 vize
 networkidle
+requestfailed

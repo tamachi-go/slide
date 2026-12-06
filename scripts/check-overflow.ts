@@ -20,22 +20,42 @@ function formatRect(r: OverflowFinding['box']): string {
   return `x ${r.left}〜${r.right}, y ${r.top}〜${r.bottom}`
 }
 
+const decks = listDecks('.')
+if (decks.length === 0) {
+  console.error('slides/ にデッキがありません')
+  process.exit(1)
+}
+
 const server = await serveDist('dist')
 const browser = await launchBrowser()
 let problems = 0
 try {
   const page = await newSlidePage(browser)
-  for (const deck of listDecks('.')) {
+  for (const deck of decks) {
     const total = await countSlides(page, server.origin, deck)
+    // JS が読み込めないなどでスライドが描かれないと 0 枚になり、何も確かめずに通ってしまう
+    if (total === 0) {
+      problems++
+      console.error(`\n${deck}: スライドが 0 枚です（描画されていません）`)
+      continue
+    }
+    // デッキの全スライドが最初から読み込まれるので、同じ読み込みの失敗は最初のスライドでだけ出す
+    const seen = new Set<string>()
     for (let no = 1; no <= total; no++) {
-      await openSlide(page, server.origin, deck, no)
+      const broken = (await openSlide(page, server.origin, deck, no)).filter(entry => {
+        if (seen.has(entry)) return false
+        seen.add(entry)
+        return true
+      })
       const findings = await page.evaluate(probeOverflow, no)
-      if (findings.length === 0) continue
-      problems += findings.length
-      console.error(`\n${deck} スライド ${no}: ${findings.length} 件`)
+      if (broken.length === 0 && findings.length === 0) continue
+      problems += broken.length + findings.length
+      console.error(`\n${deck} スライド ${no}: ${broken.length + findings.length} 件`)
+      for (const entry of broken) console.error(`  ${entry}`)
       for (const f of findings) {
         const kind = f.kind === 'text' ? '文字' : '画像'
-        console.error(`  ${kind}「${f.label}」 (${f.where})`)
+        const more = f.count > 1 ? ` ほか ${f.count - 1} 件` : ''
+        console.error(`  ${kind}「${f.label}」${more} (${f.where})`)
         const visible = f.visible
           ? `見えている範囲 ${formatRect(f.visible)}`
           : 'まったく見えていない'
@@ -51,8 +71,8 @@ try {
 
 if (problems > 0) {
   console.error(
-    `\nスライドの枠（980x552）や overflow の指定で切れている文字・画像が ${problems} 件あります`,
+    `\nスライドの枠（980x552）や overflow の指定で切れている文字・画像、読み込めないものが ${problems} 件あります`,
   )
   process.exit(1)
 }
-console.log('はみ出し・切れている文字や画像はありません')
+console.log('はみ出し・切れている文字や画像、読み込めないものはありません')

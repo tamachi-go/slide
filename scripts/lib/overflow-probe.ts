@@ -1,12 +1,16 @@
 /// <reference lib="dom" />
 
+type Rect = { left: number; top: number; right: number; bottom: number }
+
 export interface OverflowFinding {
   kind: 'text' | 'image'
   where: string
   label: string
-  // スライドの左上を原点にした、要素の箱と見えている範囲（px）
-  box: { left: number; top: number; right: number; bottom: number }
-  visible: { left: number; top: number; right: number; bottom: number } | null
+  // 同じ箱の中で同じものに切られている文字・画像をまとめた数
+  count: number
+  // スライドの左上を原点にした、要素の箱（まとめたものは全体を囲む箱）と見えている範囲（px）
+  box: Rect
+  visible: Rect | null
   clippedBy: string
 }
 
@@ -14,14 +18,19 @@ export interface OverflowFinding {
 export function probeOverflow(no: number): OverflowFinding[] {
   // 文字の箱の丸め誤差（小数の px）を許す
   const TOLERANCE = 1
-  const REPLACED = new Set(['IMG', 'SVG', 'VIDEO', 'CANVAS', 'IFRAME', 'OBJECT', 'EMBED'])
+  const REPLACED = new Set(['img', 'svg', 'video', 'canvas', 'iframe', 'object', 'embed'])
 
   const canvas = document.querySelector<HTMLElement>('#slide-content')
   const page = document.querySelector<HTMLElement>(`[data-slidev-no="${no}"]`)
   if (!canvas || !page) throw new Error(`スライド ${no} の要素が見つかりません`)
   const origin = canvas.getBoundingClientRect()
 
-  type Rect = { left: number; top: number; right: number; bottom: number }
+  // mermaid の図などは shadow root の中にあるので、その外へは host をたどる
+  function parentOf(el: Element): Element | null {
+    if (el.parentElement) return el.parentElement
+    const root = el.parentNode
+    return root instanceof ShadowRoot ? root.host : null
+  }
 
   function describe(el: Element): string {
     const tag = el.tagName.toLowerCase()
@@ -31,39 +40,77 @@ export function probeOverflow(no: number): OverflowFinding[] {
 
   function path(el: Element): string {
     const parts: string[] = []
-    for (
-      let cur: Element | null = el;
-      cur && cur !== page && cur !== canvas;
-      cur = cur.parentElement
-    )
+    for (let cur: Element | null = el; cur && cur !== page && cur !== canvas; cur = parentOf(cur))
       parts.unshift(describe(cur))
     return parts.slice(-4).join(' > ')
   }
 
-  // 自分と祖先のうち overflow で中身を切るものと、最後にスライドの枠（#slide-content、overflow: hidden）
-  function clippers(el: Element): { name: string; rect: Rect }[] {
-    const list: { name: string; rect: Rect }[] = []
-    for (let cur: Element | null = el; cur && cur !== canvas; cur = cur.parentElement) {
+  function paintContained(style: CSSStyleDeclaration): boolean {
+    return /\b(paint|strict|content)\b/.test(style.contain)
+  }
+
+  // position: absolute・fixed の要素を位置づける箱。これより内側の祖先の overflow はその要素を切らない
+  function containingBlock(el: Element, position: string): Element | null {
+    for (let cur = parentOf(el); cur && cur !== canvas; cur = parentOf(cur)) {
       const style = getComputedStyle(cur)
-      const clipX = style.overflowX !== 'visible'
-      const clipY = style.overflowY !== 'visible'
-      if (!clipX && !clipY) continue
-      // overflow はブロックの箱にしか効かない（インラインの箱では clientWidth も 0 になる）
-      if (style.display === 'inline' || style.display === 'contents') continue
-      const r = cur.getBoundingClientRect()
-      const left = r.left + cur.clientLeft
-      const top = r.top + cur.clientTop
-      list.push({
-        name: describe(cur),
-        rect: {
-          left: clipX ? left : -Infinity,
-          top: clipY ? top : -Infinity,
-          right: clipX ? left + cur.clientWidth : Infinity,
-          bottom: clipY ? top + cur.clientHeight : Infinity,
-        },
-      })
+      const establishes =
+        style.transform !== 'none' ||
+        style.perspective !== 'none' ||
+        style.filter !== 'none' ||
+        style.backdropFilter !== 'none' ||
+        paintContained(style) ||
+        /\b(transform|perspective|filter)\b/.test(style.willChange)
+      if (establishes) return cur
+      if (position === 'absolute' && style.position !== 'static') return cur
     }
-    list.push({ name: 'スライドの枠', rect: origin })
+    return null
+  }
+
+  type Clipper = { name: string; rect: Rect; tiny: boolean }
+
+  // el から上へ、中身を切る箱（overflow が visible 以外か contain: paint）と、最後にスライドの枠。
+  // includeSelf が false なら el 自身は見ない（画像の overflow は自分の中身を切るだけ）
+  function clippers(el: Element, includeSelf: boolean): Clipper[] {
+    const list: Clipper[] = []
+    let skipUntil: Element | null = null
+    for (let cur: Element | null = el; cur && cur !== canvas; cur = parentOf(cur)) {
+      if (skipUntil && cur !== skipUntil) continue
+      skipUntil = null
+      const style = getComputedStyle(cur)
+      const contained = paintContained(style)
+      const clipX = contained || style.overflowX !== 'visible'
+      const clipY = contained || style.overflowY !== 'visible'
+      // overflow はインラインの箱には効かない
+      const inline = style.display === 'inline' || style.display === 'contents'
+      if (
+        (cur !== el || includeSelf) &&
+        (clipX || clipY) &&
+        !inline &&
+        cur instanceof HTMLElement
+      ) {
+        const r = cur.getBoundingClientRect()
+        // client* は拡大・縮小（Slidev の zoom や <Transform :scale>）の前の値なので倍率を掛ける
+        const sx = cur.offsetWidth ? r.width / cur.offsetWidth : 1
+        const sy = cur.offsetHeight ? r.height / cur.offsetHeight : 1
+        const left = r.left + cur.clientLeft * sx
+        const top = r.top + cur.clientTop * sy
+        list.push({
+          name: describe(cur),
+          rect: {
+            left: clipX ? left : -Infinity,
+            top: clipY ? top : -Infinity,
+            right: clipX ? left + cur.clientWidth * sx : Infinity,
+            bottom: clipY ? top + cur.clientHeight * sy : Infinity,
+          },
+          // sr-only や KaTeX の読み上げ用の MathML のように、1px 以下の箱で切って見えなくしているもの
+          tiny: cur.clientWidth <= 1 || cur.clientHeight <= 1,
+        })
+      }
+      if (style.position === 'absolute' || style.position === 'fixed') {
+        skipUntil = containingBlock(cur, style.position) ?? canvas
+      }
+    }
+    list.push({ name: 'スライドの枠', rect: origin, tiny: false })
     return list
   }
 
@@ -76,6 +123,16 @@ export function probeOverflow(no: number): OverflowFinding[] {
     )
   }
 
+  function union(a: Rect | null, b: Rect): Rect {
+    if (!a) return { left: b.left, top: b.top, right: b.right, bottom: b.bottom }
+    return {
+      left: Math.min(a.left, b.left),
+      top: Math.min(a.top, b.top),
+      right: Math.max(a.right, b.right),
+      bottom: Math.max(a.bottom, b.bottom),
+    }
+  }
+
   function relative(r: Rect): Rect {
     const round = (v: number) => Math.round(v * 10) / 10
     return {
@@ -86,29 +143,34 @@ export function probeOverflow(no: number): OverflowFinding[] {
     }
   }
 
+  function closestBlock(el: Element): Element {
+    for (let cur: Element | null = el; cur && cur !== page; cur = parentOf(cur)) {
+      const display = getComputedStyle(cur).display
+      if (!display.startsWith('inline') && display !== 'contents') return cur
+    }
+    return el
+  }
+
+  const groups = new Map<string, OverflowFinding>()
+
   function check(
     kind: OverflowFinding['kind'],
     owner: Element,
-    clipFrom: Element,
+    includeSelf: boolean,
     label: string,
     boxes: Iterable<DOMRect>,
-  ): OverflowFinding | null {
+  ): void {
     let box: Rect | null = null
     for (const b of boxes) {
       if (b.width === 0 && b.height === 0) continue
-      box = box
-        ? {
-            left: Math.min(box.left, b.left),
-            top: Math.min(box.top, b.top),
-            right: Math.max(box.right, b.right),
-            bottom: Math.max(box.bottom, b.bottom),
-          }
-        : { left: b.left, top: b.top, right: b.right, bottom: b.bottom }
+      box = union(box, b)
     }
-    if (!box) return null
+    if (!box) return
+    const all = clippers(owner, includeSelf)
+    if (all.some(c => c.tiny)) return
     const whole = box
-    const cutBy = clippers(clipFrom).filter(c => !contains(c.rect, whole))
-    if (cutBy.length === 0) return null
+    const cutBy = all.filter(c => !contains(c.rect, whole))
+    if (cutBy.length === 0) return
     const visible = { ...whole }
     for (const { rect } of cutBy) {
       visible.left = Math.max(visible.left, rect.left)
@@ -116,45 +178,54 @@ export function probeOverflow(no: number): OverflowFinding[] {
       visible.right = Math.min(visible.right, rect.right)
       visible.bottom = Math.min(visible.bottom, rect.bottom)
     }
-    const shown = visible.left < visible.right && visible.top < visible.bottom
-    return {
-      kind,
-      where: path(owner),
-      label,
-      box: relative(whole),
-      visible: shown ? relative(visible) : null,
-      clippedBy: cutBy.map(c => c.name).join(', '),
+    const shown = visible.left < visible.right && visible.top < visible.bottom ? visible : null
+    const clippedBy = cutBy.map(c => c.name).join(', ')
+    const where = path(kind === 'image' ? owner : closestBlock(owner))
+    const key = `${kind}\n${where}\n${clippedBy}`
+    const group = groups.get(key)
+    if (group) {
+      group.count++
+      group.box = union(group.box, whole)
+      if (shown) group.visible = union(group.visible, shown)
+      return
     }
+    groups.set(key, { kind, where, label, count: 1, box: whole, visible: shown, clippedBy })
   }
 
-  const findings: OverflowFinding[] = []
-  const roots = [page, ...[...canvas.children].filter(c => c.id !== 'slideshow')]
-
-  for (const root of roots) {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT)
-    for (let node = walker.currentNode as Node | null; node; node = walker.nextNode()) {
-      if (node.nodeType === Node.TEXT_NODE) {
-        const text = node.textContent?.trim()
-        const parent = node.parentElement
-        if (!text || !parent || !parent.checkVisibility({ visibilityProperty: true })) continue
-        const range = document.createRange()
-        range.selectNodeContents(node)
-        const finding = check('text', parent, parent, text.slice(0, 40), range.getClientRects())
-        if (finding) findings.push(finding)
-        continue
-      }
-      const el = node as Element
-      if (!REPLACED.has(el.tagName.toUpperCase())) continue
-      if (!el.checkVisibility({ visibilityProperty: true })) continue
+  function visit(node: Node): void {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const text = node.textContent?.trim()
+      const parent = node.parentElement
+      if (!text || !parent) return
+      if (!parent.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      check('text', parent, true, text.slice(0, 40), range.getClientRects())
+      return
+    }
+    if (!(node instanceof Element)) return
+    // display: none などで箱がなければ、子孫も描かれない
+    if (!node.checkVisibility()) return
+    if (
+      REPLACED.has(node.tagName.toLowerCase()) &&
+      node.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+    ) {
       const label =
-        el instanceof HTMLImageElement
-          ? el.alt || el.getAttribute('src') || ''
-          : el.tagName.toLowerCase()
-      // 画像自身の overflow は中身を切るもので、自分の箱は切らないので親から見る
-      const clipFrom = el.parentElement ?? canvas
-      const finding = check('image', el, clipFrom, label, [el.getBoundingClientRect()])
-      if (finding) findings.push(finding)
+        node instanceof HTMLImageElement
+          ? node.alt || node.getAttribute('src') || ''
+          : node.tagName.toLowerCase()
+      check('image', node, false, label, [node.getBoundingClientRect()])
     }
+    for (const child of node.childNodes) visit(child)
+    if (node.shadowRoot) for (const child of node.shadowRoot.childNodes) visit(child)
   }
-  return findings
+
+  visit(page)
+  for (const child of canvas.children) if (child.id !== 'slideshow') visit(child)
+
+  return [...groups.values()].map(finding => ({
+    ...finding,
+    box: relative(finding.box),
+    visible: finding.visible ? relative(finding.visible) : null,
+  }))
 }
