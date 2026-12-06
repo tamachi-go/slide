@@ -1,5 +1,7 @@
 <script setup lang="ts">
-const gopherSrc = `${import.meta.env.BASE_URL}images/common/gopher_only.png`
+import { assetUrl } from '../utils/asset-url'
+
+const gopherSrc = assetUrl('/images/common/gopher_only.png')
 </script>
 
 <template>

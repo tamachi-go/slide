@@ -1,5 +1,7 @@
 <script setup lang="ts">
-const logoSrc = `${import.meta.env.BASE_URL}images/common/x_logo.png`
+import { assetUrl } from '../utils/asset-url'
+
+const logoSrc = assetUrl('/images/common/x_logo.png')
 </script>
 
 <template>

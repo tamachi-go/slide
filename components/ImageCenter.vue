@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { assetUrl } from '../utils/asset-url'
 
 const props = withDefaults(
   defineProps<{
@@ -13,7 +14,7 @@ const props = withDefaults(
   },
 )
 
-const src = computed(() => import.meta.env.BASE_URL + props.path.replace(/^\//, ''))
+const src = computed(() => assetUrl(props.path))
 </script>
 
 <template>
