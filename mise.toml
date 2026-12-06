@@ -3,4 +3,4 @@
 idiomatic_version_file_enable_tools = ["node"]
 
 [tools]
-lefthook = "2.2.2"
+lefthook = "2.2.4"
