@@ -53,15 +53,20 @@ oxlint・vize ともに `--max-warnings 0` で、警告が1件でもあれば落
 
 型チェックは vize が依存として入れる TypeScript 7（ネイティブ版）で行います。`typescript` は直接 devDependencies に入れていません。入れると hoist された TypeScript 7 を Vue のコンパイラが読み込み、外部ファイルの型を `defineProps` に使う `.vue` があると `slidev build` が壊れるためです
 
+`.vue` から `utils/` を import するときは拡張子を付けません（`../utils/asset-url`）。`tsconfig.json` は `.ts` 付きの import を許していないので、付けると型チェックが TS5097 で落ちます
+
 型チェックで見るのは tsconfig の `include` にあるパスと、そこから import されるファイルです（`setup/` や `*.config.ts` を足すときは tsconfig も直してください）。次のものは見ません
 
 - Slidev が自動で読み込むコンポーネントに渡す props（型・必須の渡し忘れ）と、存在しないコンポーネント名（Slidev は型定義を出力しないため。明示的に import すれば props も見られます）
 - `<style>` の `v-bind`
 - `lang="ts"` のない `<script>`
 
+`scripts/` は Node が型を取り除いて `node scripts/x.ts` のまま動かすので、import に `.ts` を付け、実行時のコードを生む構文（enum・namespace・コンストラクタの引数プロパティ）は使いません（`scripts/tsconfig.json` の `allowImportingTsExtensions`・`erasableSyntaxOnly`）
+
 ## 配色
 
-配色は `style.css` の `:root` に CSS 変数として定義しています。色を変えるときはここだけ直し、レイアウト・コンポーネントでは `var(--tamachi-teal)` のように参照します（UnoCSS のクラスでは `text-[color:var(--tamachi-teal-dark)]`）
+配色は `style.css` の `:root` に CSS 変数として定義しています。色を変えるときはここだけ直し、レイアウト・コンポーネントでは `var(--tamachi-teal)` のように参照します（UnoCSS のクラスでは `text-[color:var(--tamachi-teal-dark)]`）<br>
+白（`#ffffff`）だけは変数にせず、`Cover`・`End` の背景と `Section` の見出しの文字色に直書きしています。白を使うときも同じく `#ffffff` と書きます
 
 | 変数                  | 色        | 用途                                                                                                                        |
 | --------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------- |

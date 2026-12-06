@@ -49,6 +49,12 @@ Actions タブから `Deploy to GitHub Pages` を手動実行（`workflow_dispat
   - Slidev（`@slidev/*`）はまとめて 1 PR、devDependencies のマイナー・パッチもまとめて 1 PR にします。`@types/node` のメジャー更新は Dependency Dashboard で承認したときだけ作ります
 - Dependabot（[`.github/dependabot.yml`](../.github/dependabot.yml)）: GitHub Actions のみ。action を上げる PR で `.github/workflows/actions.lock` も一緒に再生成するため
 
+手で依存や workflow を変えるときは、次を守ります
+
+- workflow の `uses:` を足す・変えるときは `gh actions-lock` で `.github/workflows/actions.lock` を作り直し、一緒にコミットします（lock は手で編集しません）。このリポジトリは lock を導入済みで、workflow が使う action は lock にあるものでなければならず、実行されるのは lock に固定したコミットです（[GitHub Docs](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles)）。`gh actions-lock` は拡張なので、入っていなければ `gh extension install github/gh-actions-lock` で入れます
+- `pnpm-workspace.yaml` の `minimumReleaseAge: 2880`（公開から 2 日未満の版を解決しない）は外しません
+- ビルドスクリプトを持つ依存は `pnpm-workspace.yaml` の `allowBuilds` に入っていないと `pnpm install` が落ちます。落ちても機械的に足さず、本当にビルドスクリプトが要る依存か確かめてから足します
+
 Renovate・Dependabot の PR を受けたら、次の順に見ます
 
 1. `build`・`lint` が通っているか（Slidev などが壊れていないか）
