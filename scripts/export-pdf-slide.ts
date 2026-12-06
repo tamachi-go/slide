@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { mkdirSync } from 'node:fs'
-import { spawnSync } from 'node:child_process'
 import { requireArgs } from './lib/args.ts'
+import { runCommand } from './lib/spawn.ts'
 
 const [name] = requireArgs(1, [
   '使い方: pnpm run export -- <ファイル名>',
@@ -10,10 +10,6 @@ const [name] = requireArgs(1, [
 
 mkdirSync('output', { recursive: true })
 
-const result = spawnSync(
-  'pnpm',
-  ['exec', 'slidev', 'export', '--output', `output/${name}.pdf`, '--per-slide'],
-  { stdio: 'inherit' },
+process.exit(
+  runCommand('pnpm', ['exec', 'slidev', 'export', '--output', `output/${name}.pdf`, '--per-slide']),
 )
-
-process.exit(result.status ?? 1)

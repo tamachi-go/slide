@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-
 import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import QRCode from 'qrcode'

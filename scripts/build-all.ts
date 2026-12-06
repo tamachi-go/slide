@@ -1,15 +1,14 @@
 #!/usr/bin/env node
-// slides/*.md の全デッキを dist/ にビルドし、アーカイブ一覧ページを生成する
 // GitHub Pages 公開（deploy-pages.yml）と PR のビルドチェック（build.yml）で共通利用
-import { spawnSync } from 'node:child_process'
 import { mkdirSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { runCommand } from './lib/spawn.ts'
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)))
 
 function run(command: string, args: string[]): void {
-  const result = spawnSync(command, args, { stdio: 'inherit' })
-  if (result.status !== 0) process.exit(result.status ?? 1)
+  const status = runCommand(command, args)
+  if (status !== 0) process.exit(status)
 }
 
 mkdirSync('dist/slides', { recursive: true })
