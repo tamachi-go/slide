@@ -64,14 +64,19 @@ try {
         const visible = f.visible
           ? `見えている範囲 ${formatRect(f.visible)}`
           : 'まったく見えていない'
-        console.error(`    箱 ${formatRect(f.box)} / ${visible} / 切っているもの: ${f.clippedBy}`)
+        console.error(
+          `    箱 ${formatRect(f.box)} / ${visible} / ${f.sides}に切れている / 切っているもの: ${f.clippedBy}`,
+        )
       }
     }
     if (broken.size > 0) {
       problems += broken.size
       console.error(`\n${deck} デッキ全体: 読み込めないものが ${broken.size} 件`)
-      for (const [entry, no] of broken)
-        console.error(`  ${entry}（最初に見つけたのはスライド ${no}）`)
+      for (const [entry, no] of broken) {
+        // 画像の要素から場所が分かったものは、そのスライド番号が入っている
+        const where = /スライド \d+ の中/.test(entry) ? '' : `（最初に見つけたのはスライド ${no}）`
+        console.error(`  ${entry}${where}`)
+      }
     }
     console.log(`${deck}: ${total} 枚を確認しました`)
   }

@@ -12,6 +12,8 @@ export interface OverflowFinding {
   box: Rect
   visible: Rect | null
   clippedBy: string
+  // 切れている向き（上・下・左・右）
+  sides: string
 }
 
 // page.evaluate で文字列化してブラウザ側で動かすので、外の変数や import を参照しない
@@ -160,7 +162,6 @@ export function probeOverflow(no: number): OverflowFinding[] {
       else if (FLOW_BLOCKS.has(display)) anchor ??= cur
       else if (display !== 'inline' && display !== 'contents') anchor = null
     }
-    // 箇条書きは項目ごとでなくリストごとにまとめる
     if (anchor && getComputedStyle(anchor).display === 'list-item' && anchor.parentElement) {
       return anchor.parentElement
     }
@@ -203,9 +204,24 @@ export function probeOverflow(no: number): OverflowFinding[] {
     }
     const shown = visible.left < visible.right && visible.top < visible.bottom ? visible : null
     const clippedBy = cutBy.map(c => c.name).join(', ')
+    const clip = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity }
+    for (const { rect } of cutBy) {
+      clip.left = Math.max(clip.left, rect.left)
+      clip.top = Math.max(clip.top, rect.top)
+      clip.right = Math.min(clip.right, rect.right)
+      clip.bottom = Math.min(clip.bottom, rect.bottom)
+    }
+    const sides = [
+      whole.top < clip.top - TOLERANCE && '上',
+      whole.bottom > clip.bottom + TOLERANCE && '下',
+      whole.left < clip.left - TOLERANCE && '左',
+      whole.right > clip.right + TOLERANCE && '右',
+    ]
+      .filter(Boolean)
+      .join('・')
     const anchor = kind === 'image' ? owner : groupAnchor(owner)
     const where = path(anchor)
-    const key = `${kind}\n${idOf(anchor)}\n${clippedBy}`
+    const key = `${kind}\n${idOf(anchor)}\n${clippedBy}\n${sides}`
     const group = groups.get(key)
     if (group) {
       group.count++
@@ -213,7 +229,7 @@ export function probeOverflow(no: number): OverflowFinding[] {
       if (shown) group.visible = union(group.visible, shown)
       return
     }
-    groups.set(key, { kind, where, label, count: 1, box: whole, visible: shown, clippedBy })
+    groups.set(key, { kind, where, label, count: 1, box: whole, visible: shown, clippedBy, sides })
   }
 
   function visit(node: Node): void {

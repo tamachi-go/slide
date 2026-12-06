@@ -148,6 +148,7 @@ pnpm run check:visual -- <ブランチ・コミット> # 比較元を指定す�
 
 - 見ないもの: 背景だけの要素（`Cover`・`End` の `.stripe` など）、`opacity: 0`・`visibility: hidden` の要素、`position: absolute`・`fixed` で、切る向きの幅か高さが 1px 以下の箱の中の文字（`sr-only`・KaTeX の MathML のような読み上げ用。absolute でない `height: 0` などで本文が消えたものは報告します）。`position: absolute`・`fixed` の要素は、その要素を位置づける箱より内側の祖先には切られないものとして扱います。`zoom` や `<Transform :scale>` で拡大・縮小した箱も倍率どおりに見ます
 - 見逃すもの: CSS の背景画像（`background-image`）、疑似要素（`::before`・`::after`）の `content`、`clip-path`・`mask`・`clip` で切られたもの、要素どうしの重なり、クリック（`v-click`）の途中の状態（最後のクリックまで進めた状態だけを見るので、`v-click.hide` などで途中だけ出る要素は見ません）。回転した要素は回転後の外接矩形で見るので、枠の際では誤検出することがあります
+- svg の `font-size` などの属性は、Slidev の既定の UnoCSS の attributify モードでユーティリティと解釈されます（`font-size="30"` が 120px になり、svg からはみ出して報告される）。svg の文字の大きさは `style` で書いてください
 - わざと切っているもの（`truncate`・`line-clamp`、コードブロックの `maxHeight`）も報告します。`src` が空の画像や、外部 URL で読み込めなかった画像も失敗になります
 - macOS と Linux（CI）で確かめています。Windows は対象外です
 

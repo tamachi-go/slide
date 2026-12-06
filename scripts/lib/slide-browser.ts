@@ -89,6 +89,9 @@ export async function newSlidePage(browser: Browser): Promise<Page> {
     deviceScaleFactor: DEVICE_SCALE_FACTOR,
     colorScheme: 'light',
   })
+  // playwright の既定の 30 秒では、負荷の高いとき（load 27 程度）に読み込み待ちが切れたことがある
+  context.setDefaultTimeout(90_000)
+  context.setDefaultNavigationTimeout(90_000)
   return context.newPage()
 }
 

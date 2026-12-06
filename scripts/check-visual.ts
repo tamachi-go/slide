@@ -95,7 +95,11 @@ async function capture(
         images.push(await page.screenshot())
       }
       for (const [problem, no] of seen) {
-        broken.push(`${deck} デッキ全体: ${problem}（最初に見つけたのはスライド ${no}）`)
+        // 画像の要素から場所が分かったものは、そのスライド番号が入っている
+        const where = /スライド \d+ の中/.test(problem)
+          ? ''
+          : `（最初に見つけたのはスライド ${no}）`
+        broken.push(`${deck} デッキ全体: ${problem}${where}`)
       }
       shots.set(deck, images)
     }
@@ -218,7 +222,9 @@ function warnStaleBaseDirs(): void {
       }
       if (!pid || isAlive(pid)) continue
       const force = /^locked/m.test(entry) ? '-f -f' : '--force'
-      stale.push(`  git worktree remove ${force} ${dir} && rm -rf ${workDir}`)
+      stale.push(
+        `  git -C ${quote(process.cwd())} worktree remove ${force} ${quote(dir)} && rm -rf ${quote(workDir)}`,
+      )
     }
     if (stale.length > 0) {
       console.error('警告: 前回の一時 worktree が残っています。次のコマンドで消してください')
@@ -227,6 +233,11 @@ function warnStaleBaseDirs(): void {
   } catch (error) {
     console.error('警告: 前回の一時 worktree を確かめられませんでした', error)
   }
+}
+
+// 貼り付けて使うコマンドなので、空白などを含むパスでも別の場所を指さないよう単一引用符で囲む
+function quote(path: string): string {
+  return `'${path.replaceAll("'", "'\\''")}'`
 }
 
 function isAlive(pid: number): boolean {
@@ -305,7 +316,9 @@ try {
   await run('pnpm', ['run', 'build:all'])
 
   browser = await launchBrowser()
-  const [base, current] = await Promise.all([capture(browser, baseDir), capture(browser, '.')])
+  // 並行して撮ると、2 コアの CI ランナーや負荷の高いときに読み込み待ちが切れやすいので順番に撮る
+  const base = await capture(browser, baseDir)
+  const current = await capture(browser, '.')
   await browser.close()
   browser = null
 
