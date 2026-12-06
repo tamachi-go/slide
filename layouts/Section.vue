@@ -11,7 +11,7 @@
 
 <style scoped>
 .section-layout {
-  background: #00bfcf;
+  background: var(--tamachi-teal);
 }
 
 .bar {
@@ -20,7 +20,7 @@
   top: 0;
   bottom: 0;
   width: 12px;
-  background: #008ca6;
+  background: var(--tamachi-teal-dark);
 }
 
 .content :deep(h1) {
@@ -34,6 +34,6 @@
 .content :deep(p) {
   margin-top: 0.5rem;
   font-size: 1.1rem;
-  color: #d6f6fa;
+  color: var(--tamachi-teal-pale);
 }
 </style>

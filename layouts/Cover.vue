@@ -1,6 +1,8 @@
 <script setup lang="ts">
-const gopherSrc = `${import.meta.env.BASE_URL}images/common/gopher_only.png`
-const hashtagQrSrc = `${import.meta.env.BASE_URL}images/common/hashtag_qr.png`
+import { assetUrl } from '../utils/asset-url'
+
+const gopherSrc = assetUrl('/images/common/gopher_only.png')
+const hashtagQrSrc = assetUrl('/images/common/hashtag_qr.png')
 </script>
 
 <template>
@@ -8,7 +10,7 @@ const hashtagQrSrc = `${import.meta.env.BASE_URL}images/common/hashtag_qr.png`
     class="cover-layout w-full h-full flex flex-col justify-center px-20 relative overflow-hidden"
   >
     <div class="stripe" />
-    <img :src="gopherSrc" class="gopher" />
+    <img :src="gopherSrc" class="gopher" alt="" />
     <div class="absolute right-8 top-8 z-20 w-52 text-center">
       <XHashtag />
       <img :src="hashtagQrSrc" class="mt-0 w-full" alt="Xのハッシュタグページを開くQRコード" />
@@ -27,7 +29,12 @@ const hashtagQrSrc = `${import.meta.env.BASE_URL}images/common/hashtag_qr.png`
 .stripe {
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, #00bfcf 0%, #00bfcf 38%, transparent 38.5%);
+  background: linear-gradient(
+    135deg,
+    var(--tamachi-teal) 0%,
+    var(--tamachi-teal) 38%,
+    transparent 38.5%
+  );
   opacity: 0.12;
 }
 
@@ -43,13 +50,13 @@ const hashtagQrSrc = `${import.meta.env.BASE_URL}images/common/hashtag_qr.png`
 .content :deep(h1) {
   font-size: 3rem;
   font-weight: 800;
-  color: #00232a;
+  color: var(--tamachi-ink);
   line-height: 1.2;
   margin: 0;
 }
 
 .content :deep(p) {
   font-size: 1.25rem;
-  color: #008ca6;
+  color: var(--tamachi-teal-dark);
 }
 </style>

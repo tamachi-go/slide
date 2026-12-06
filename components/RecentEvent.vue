@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{
+const { date, path } = defineProps<{
   date: string
   path: string
 }>()

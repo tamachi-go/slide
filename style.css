@@ -1,3 +1,12 @@
+:root {
+  /* ロゴ（public/images/common/square.png）から抽出した色 */
+  --tamachi-teal: #00bfcf;
+  --tamachi-teal-dark: #008ca6;
+  /* ロゴにはない色 */
+  --tamachi-ink: #00232a;
+  --tamachi-teal-pale: #d6f6fa;
+}
+
 .slidev-layout.default {
   font-size: 1.6rem;
 }
@@ -7,15 +16,15 @@
 }
 
 .slidev-layout h1 {
-  color: #00232a;
+  color: var(--tamachi-ink);
   padding-bottom: 0.4rem;
-  border-bottom: 4px solid #00bfcf;
+  border-bottom: 4px solid var(--tamachi-teal);
 }
 
 .slidev-layout h2 {
-  color: #008ca6;
+  color: var(--tamachi-teal-dark);
 }
 
 .slidev-layout a {
-  color: #008ca6;
+  color: var(--tamachi-teal-dark);
 }

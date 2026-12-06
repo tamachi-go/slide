@@ -24,7 +24,7 @@ pnpm -v
 コミット時に [lefthook](https://github.com/evilmartians/lefthook) でステージしたファイルに以下をかけます（CIの `cSpell`・`Lint` ワークフローと同じチェック）<br>
 
 - cSpell（誤字チェック）
-- oxlint・vize（lint。エラーがあるとコミットを止めます）
+- oxlint・vize（lint。エラーか警告があるとコミットを止めます）
 - vize（型チェック。`.ts`・`.vue`・`tsconfig.json` をステージしたときだけ全体を見ます）
 - oxfmt（整形。整形した結果をそのままステージし直します）
 
@@ -49,10 +49,10 @@ pnpm install
 
 | ツール                                             | 対象                                                                                                 | 設定                                     |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| [oxlint](https://oxc.rs/docs/guide/usage/linter)   | `scripts/**/*.ts`・`*.mjs` と `.vue` の `<script>`                                                   | `.oxlintrc.json`                         |
+| [oxlint](https://oxc.rs/docs/guide/usage/linter)   | `scripts/**/*.ts`・`utils/**/*.ts`・`*.mjs` と `.vue` の `<script>`                                  | `.oxlintrc.json`                         |
 | [vize](https://vizejs.dev)（Patina）               | `.vue`（テンプレートと Vue 固有の書き方）                                                            | `vize-lint.config.mjs`                   |
 | [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `.vue`・`.ts`・`.mjs`・`.css`・JSON・YAML・README など（`slides/` は Slidev 独自の記法なので対象外） | `.oxfmtrc.json`                          |
-| vize（Canon）                                      | `scripts/**/*.ts`・`.vue`（テンプレート内の式も含む）の型チェック                                    | `scripts/tsconfig.json`・`tsconfig.json` |
+| vize（Canon）                                      | `scripts/**/*.ts`・`utils/**/*.ts`・`.vue`（テンプレート内の式も含む）の型チェック                   | `scripts/tsconfig.json`・`tsconfig.json` |
 
 ```bash
 pnpm run lint       # oxlint と vize で lint
@@ -62,7 +62,7 @@ pnpm run fmt:check  # 整形済みか確認だけする（CI と同じ）
 pnpm run typecheck  # vize で型チェック
 ```
 
-PR と `main` への push で `.github/workflows/lint.yml`（チェック名 `lint`）が `pnpm run lint`・`pnpm run typecheck`・`pnpm run fmt:check` を実行します。警告では落ちず、エラーがあるときだけ落ちます
+PR と `main` への push で `.github/workflows/lint.yml`（チェック名 `lint`）が `pnpm run lint`・`pnpm run typecheck`・`pnpm run fmt:check` を実行します。oxlint・vize ともに `--max-warnings 0` で、警告が1件でもあれば落ちます
 
 型チェックは vize が依存として入れる TypeScript 7（ネイティブ版）で行います。`typescript` は直接 devDependencies に入れていません。入れると hoist された TypeScript 7 を Vue のコンパイラが読み込み、外部ファイルの型を `defineProps` に使う `.vue` があると `slidev build` が壊れるためです
 
@@ -93,10 +93,16 @@ formatterの `layout` に指定して使います（`pnpm run gen` で生成さ�
 | `End`        | 締めのスライド                                               |
 | （指定なし） | 通常の本文スライド（`style.css` でブランドカラーを適用済み） |
 
-配色はロゴ（`public/images/common/square.png`）から抽出したブランドカラーです
+配色は `style.css` の `:root` に CSS 変数として定義しています。色を変えるときはここだけ直し、レイアウト・コンポーネントでは `var(--tamachi-teal)` のように参照します（UnoCSS のクラスでは `text-[color:var(--tamachi-teal-dark)]`）
 
-- ティール `#00bfcf`
-- 濃いティール `#008ca6`
+| 変数                  | 色        | 用途                                                                                                                        |
+| --------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `--tamachi-teal`      | `#00bfcf` | ロゴ（`public/images/common/square.png`）の色。見出しの下線・`Section` の背景・`Cover`／`End` の斜めの帯                    |
+| `--tamachi-teal-dark` | `#008ca6` | ロゴの色。小見出し・リンク・`Cover`／`End` の補足文・表紙のハッシュタグ・`WifiInfo` の `compact` 表示・`Section` の左端の線 |
+| `--tamachi-ink`       | `#00232a` | 見出しと右下のハッシュタグの文字色                                                                                          |
+| `--tamachi-teal-pale` | `#d6f6fa` | `Section` のティール背景に載せる補足文                                                                                      |
+
+`public/` の画像をレイアウト・コンポーネントから参照するときは `utils/asset-url.ts` の `assetUrl('/images/...')` を import して使います（GitHub Pages では `/slide/slides/<名前>/` 配下に置かれるため、ビルド時の `BASE_URL` を前に付けます）。`utils/` を `components/` に置かないのは、Slidev が `components/` の `.ts` もコンポーネントとして自動登録するためです
 
 通常レイアウトの本文サイズは `1.6rem` で、`tamachi.goとは` の本文に合わせています表を含むスライドは Slidev 標準の `1.1rem` です
 
@@ -151,7 +157,7 @@ cSpellの辞書に登録する単語は、[project-words.txt](./project-words.tx
 
 ## ライセンス
 
-コード（`components/`・`layouts/`・`scripts/`・`global-bottom.vue`・`style.css`・設定ファイルなど）は [MIT License](./LICENSE) です
+コード（`components/`・`layouts/`・`utils/`・`scripts/`・`global-bottom.vue`・`style.css`・設定ファイルなど）は [MIT License](./LICENSE) です
 
 スライド本文（`slides/*.md`）と画像（`public/images/`）は MIT License の対象外です
 

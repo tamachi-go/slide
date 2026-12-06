@@ -11,5 +11,5 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["components/**/*.vue", "layouts/**/*.vue", "*.vue"]
+  "include": ["components/**/*.vue", "layouts/**/*.vue", "utils/**/*.ts", "*.vue"]
 }

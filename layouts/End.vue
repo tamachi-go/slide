@@ -1,5 +1,7 @@
 <script setup lang="ts">
-const gopherSrc = `${import.meta.env.BASE_URL}images/common/gopher_only.png`
+import { assetUrl } from '../utils/asset-url'
+
+const gopherSrc = assetUrl('/images/common/gopher_only.png')
 </script>
 
 <template>
@@ -7,7 +9,7 @@ const gopherSrc = `${import.meta.env.BASE_URL}images/common/gopher_only.png`
     class="end-layout w-full h-full flex flex-col items-center justify-center relative overflow-hidden"
   >
     <div class="stripe" />
-    <img :src="gopherSrc" class="gopher relative z-10" />
+    <img :src="gopherSrc" class="gopher relative z-10" alt="" />
     <div class="content relative z-10 text-center mt-6">
       <slot />
     </div>
@@ -22,7 +24,7 @@ const gopherSrc = `${import.meta.env.BASE_URL}images/common/gopher_only.png`
 .stripe {
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, transparent 61.5%, #00bfcf 62% 100%);
+  background: linear-gradient(135deg, transparent 61.5%, var(--tamachi-teal) 62% 100%);
   opacity: 0.12;
 }
 
@@ -33,13 +35,13 @@ const gopherSrc = `${import.meta.env.BASE_URL}images/common/gopher_only.png`
 .content :deep(h1) {
   font-size: 2.25rem;
   font-weight: 800;
-  color: #00232a;
+  color: var(--tamachi-ink);
   margin: 0;
 }
 
 .content :deep(p) {
   margin-top: 0.5rem;
   font-size: 1.1rem;
-  color: #008ca6;
+  color: var(--tamachi-teal-dark);
 }
 </style>

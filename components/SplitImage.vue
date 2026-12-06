@@ -1,17 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { assetUrl } from '../utils/asset-url'
 
-const props = withDefaults(
-  defineProps<{
-    path: string
-    classes?: string
-  }>(),
-  {
-    classes: 'w-full',
-  },
-)
-
-const src = computed(() => import.meta.env.BASE_URL + props.path.replace(/^\//, ''))
+const {
+  path,
+  classes = 'w-full',
+  alt = '',
+} = defineProps<{
+  path: string
+  classes?: string
+  alt?: string
+}>()
 </script>
 
 <template>
@@ -20,7 +18,7 @@ const src = computed(() => import.meta.env.BASE_URL + props.path.replace(/^\//, 
       <slot />
     </div>
     <div>
-      <img :class="classes" :src="src" />
+      <img :class="classes" :src="assetUrl(path)" :alt="alt" />
     </div>
   </div>
 </template>
