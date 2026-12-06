@@ -132,6 +132,26 @@ pnpm run export -- <名前> # output/<名前>.pdf にエクスポート
 すべての PR で `.github/workflows/build.yml`（チェック名 `build`）が `pnpm run build:all` を実行し、GitHub Pages と同じ手順で全スライドがビルドできるかを確認します（公開はしません）<br>
 Renovate の依存関係更新 PR で Slidev が壊れていないかもここで検知できます
 
+## はみ出し・見た目の確認
+
+どちらも `build:all` でビルドした `dist/` を手元で配信し、playwright の Chromium で全デッキの全スライドを `slidev export --per-slide` と同じ URL（`?print=true#/<番号>`）・980x552・2倍で1枚ずつ開きます（初回は `pnpm exec playwright install chromium` が要ります）
+
+```bash
+pnpm run check:overflow                       # 切れている文字・画像があれば一覧を出して失敗
+pnpm run check:visual                         # origin/main と見た目を比べる
+pnpm run check:visual -- <ブランチ・コミット> # 比較元を指定する
+```
+
+- `check:overflow`: 文字（行ごとの箱）と画像（`img`・`svg` など）が、スライドの枠か、祖先の `overflow` が `visible` 以外の要素で切られていたら報告します。背景だけの要素（`Cover`・`End` の `.stripe` など）は見ません。`overflow: hidden` の中にあっても切られていなければ通ります
+- `check:visual`: 比較元を一時の worktree（`git worktree add --detach`）に取り出し、比較元の lockfile で `pnpm install --frozen-lockfile` してからビルドします（`node_modules` は共有しません）。終わると失敗しても worktree を消します
+  - 差のあるスライドは `output/visual/<デッキ>/` に `<番号>-base.png`（比較元）・`-current.png`（今）・`-diff.png`（赤: チャネルの差が 16 超、橙: 16 以下）を残し、終了コード 1 で終わります。デッキやスライドの増減も差として扱い、片方にしかない画像を残します。比べられなかったときは終了コード 2 です
+  - 揺れの許容: 以前の `slidev export --format png` を撮り直すと、表紙の X ロゴ（32x32 px）の中の 279 px がチャネルの差 最大 5/255 で揺れました。この撮り方では5回撮り直して揺れは0でしたが、念のため「差のあるピクセルが 32x32 = 1024 px 以下」かつ「チャネルの差が最大 16 以下」なら同じとみなします。色を少し変えたとき（差は 12 でも数千〜数万 px）はピクセル数で、文字を変えたとき（数百 px でも差は 255）は差の大きさで拾えます
+
+PR では `.github/workflows/slide-check.yml` が両方を動かします（どちらもすべての PR。スタイル・コンポーネント・依存の更新でも見た目が変わるため）
+
+- `overflow`: はみ出しがあれば落ちます
+- `visual`: マージ先の今の先端（PR のマージコミットの1つ目の親）と比べます。本文を変える PR では差が出るのが正しいので、差があっても落とさず、ジョブの Summary に一覧を出し、画像を Artifact `slides-visual-diff` に残します。比べられなかったときだけ落ちます
+
 ## 公開（GitHub Pages）
 
 `main` に push すると GitHub Actions（`.github/workflows/deploy-pages.yml`）が `pnpm run build:all` で `slides/` 配下の全イベントをビルドし、GitHub Pages にアーカイブとして公開します
