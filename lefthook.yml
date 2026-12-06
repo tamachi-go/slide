@@ -6,3 +6,13 @@ pre-commit:
     cspell:
       # streetsidesoftware/cspell-action@v9.2.0 が使う版に合わせる
       run: mise exec -- npx --yes cspell@10.4.0 --config ./cspell.config.yaml --no-must-find-files {staged_files}
+    oxlint:
+      glob: '*.{js,mjs,cjs,ts,mts,cts,vue}'
+      run: mise exec -- pnpm exec oxlint {staged_files}
+    vize:
+      glob: '*.vue'
+      run: mise exec -- pnpm exec vize lint -c vize-lint.config.mjs {staged_files}
+    oxfmt:
+      # 対応していない拡張子や ignorePatterns の対象だけがステージされたときに失敗させない
+      run: mise exec -- pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
