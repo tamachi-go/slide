@@ -48,6 +48,20 @@ OS/ブラウザのダークモードに引っ張られないよう `switch` が�
 
 `public/` の画像をレイアウト・コンポーネントから参照するときは `utils/asset-url.ts` の `assetUrl('/images/...')` を import して使います（GitHub Pages では `/slide/slides/<名前>/` 配下に置かれるため、ビルド時の `BASE_URL` を前に付けます）。`utils/` を `components/` に置かないのは、Slidev が `components/` の `.ts` もコンポーネントとして自動登録するためです
 
+### QR コード
+
+アンケートなどのページを開く QR コードは `pnpm run qr` で作ります。出力先は `public/images/` からの相対パスで、スライドの画像と同じ `public/images/<名前>/` に置きます
+
+```bash
+pnpm run qr -- <URL> <名前>/enquete_qr.png  # public/images/<名前>/enquete_qr.png を生成
+```
+
+スライドでは `ImageCenter`・`EnquetePr` などに `path` を渡し、`alt` には何が開く QR コードかを書きます
+
+```md
+<EnquetePr path="/images/<名前>/enquete_qr.png" alt="アンケートのページを開くQRコード" />
+```
+
 ### svg の文字の大きさ
 
 svg の `font-size` などの属性は、Slidev の既定の UnoCSS の attributify モードでユーティリティと解釈されます（`font-size="30"` が 120px になり、svg からはみ出して [`check:overflow`](./checks.md#checkoverflow) で報告される）。svg の文字の大きさは `style` で書いてください
