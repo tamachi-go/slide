@@ -7,7 +7,7 @@ const files = readdirSync('slides')
   .filter(f => f.endsWith('.md'))
   .sort((a, b) => b.localeCompare(a))
 
-function extractTitle(content, fallback) {
+function extractTitle(content: string, fallback: string): string {
   const match = content.match(/^---\n([\s\S]*?)\n---/)
   if (!match) return fallback
   const titleLine = match[1].split('\n').find(line => line.startsWith('title:'))
