@@ -68,7 +68,8 @@ jobs:
           fi
           exit "$code"
 
-      - if: steps.visual.outputs.changed == 'true'
+      # 読み込めない画像などで終了コード 2 になったときも、差分の画像があれば残す
+      - if: ${{ !cancelled() && hashFiles('output/visual/**') != '' }}
         uses: actions/upload-artifact@v7.0.2
         with:
           name: slides-visual-diff

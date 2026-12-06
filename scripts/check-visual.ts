@@ -2,9 +2,16 @@
 // 終了コード: 0 = 差なし、3 = 差あり（デッキ・スライドの増減を含む）、2 = 比べられなかった。
 // 1 は Node が捕まえる前に落ちたとき（import の失敗など）に出るので、差ありには使わない
 import { spawnSync } from 'node:child_process'
-import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  appendFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Browser } from 'playwright-chromium'
 import { diffPng } from './lib/png-diff.ts'
@@ -78,16 +85,13 @@ async function capture(
       // JS が読み込めないなどでスライドが描かれないと 0 枚になり、比べるものがなくなる
       if (total === 0) throw new CheckError(`${projectDir} の ${deck} のスライドが 0 枚です`)
       const images: Buffer[] = []
-      // デッキの全スライドが最初から読み込まれるので、同じ読み込みの失敗は1回だけ出す
+      // デッキの全スライドが最初から読み込まれるので、読み込みの失敗はデッキ全体として1回だけ出す
       const seen = new Set<string>()
       for (let no = 1; no <= total; no++) {
-        for (const problem of await openSlide(page, server.origin, deck, no)) {
-          if (seen.has(problem)) continue
-          seen.add(problem)
-          broken.push(`${deck} スライド ${no}: ${problem}`)
-        }
+        for (const problem of await openSlide(page, server.origin, deck, no)) seen.add(problem)
         images.push(await page.screenshot())
       }
+      for (const problem of seen) broken.push(`${deck} デッキ全体: ${problem}`)
       shots.set(deck, images)
     }
     await page.context().close()
@@ -177,40 +181,94 @@ function report(rows: Row[], sha: string): void {
   appendFileSync(summary, `${lines.join('\n')}\n`)
 }
 
+// 正常に判定できたときだけ 0・3 にする。後片付けの失敗などで Node が自然に終わっても 0 にならない
+process.exitCode = EXIT_ERROR
+
+const WORK_PREFIX = 'slide-visual-'
+
+function removeWorktree(dir: string): boolean {
+  const result = spawnSync('git', ['worktree', 'remove', '--force', dir], { stdio: 'inherit' })
+  if (result.status === 0) return true
+  console.error(`警告: 一時の worktree ${dir} を消せませんでした`)
+  return false
+}
+
+// kill -9 などで後片付けできなかった前回の一時 worktree を消す（動いている別の実行のものは残す）
+function removeStaleBaseDirs(): void {
+  const list = spawnSync('git', ['worktree', 'list', '--porcelain'], { encoding: 'utf-8' })
+  for (const line of list.stdout.split('\n')) {
+    const dir = line.startsWith('worktree ') ? line.slice('worktree '.length) : ''
+    if (!new RegExp(`/${WORK_PREFIX}[^/]+/base$`).test(dir)) continue
+    const workDir = dirname(dir)
+    let pid = 0
+    try {
+      pid = Number(readFileSync(join(workDir, 'pid'), 'utf-8'))
+    } catch {
+      // pid を書く前に止まったもの
+    }
+    if (pid && isAlive(pid)) continue
+    console.error(`前回の一時 worktree ${dir} を消します`)
+    removeWorktree(dir)
+    rmSync(workDir, { recursive: true, force: true })
+  }
+}
+
+function isAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === 'EPERM'
+  }
+}
+
+removeStaleBaseDirs()
 rmSync(OUTPUT_DIR, { recursive: true, force: true })
-const workDir = mkdtempSync(join(tmpdir(), 'slide-visual-'))
+const workDir = mkdtempSync(join(tmpdir(), WORK_PREFIX))
+writeFileSync(join(workDir, 'pid'), String(process.pid))
 const baseDir = join(workDir, 'base')
 let worktreeAdded = false
 let browser: Browser | null = null
 
-function cleanup(): void {
-  if (worktreeAdded) {
-    spawnSync('git', ['worktree', 'remove', '--force', baseDir], { stdio: 'inherit' })
-    worktreeAdded = false
+// 後片付けに失敗したら false。一時の worktree が残るので、判定の結果にかかわらず 2 で終える
+function cleanup(): boolean {
+  try {
+    let removed = true
+    if (worktreeAdded) {
+      worktreeAdded = false
+      removed = removeWorktree(baseDir)
+    }
+    rmSync(workDir, { recursive: true, force: true })
+    return removed
+  } catch (error) {
+    console.error('警告: 後片付けに失敗しました', error)
+    return false
   }
-  rmSync(workDir, { recursive: true, force: true })
 }
 
 let aborting = false
 
-// シグナルや捕まえていない例外でも、子プロセスを止めて一時の worktree を消してから終える
+// シグナルや捕まえていない例外でも、子プロセスを止めて一時の worktree を消してから 2 で終える
 async function abort(reason: unknown): Promise<void> {
   if (aborting) return
   aborting = true
-  console.error(reason)
-  const child = running
-  if (child) {
-    child.kill('SIGTERM')
-    const timeout = new Promise(resolve => setTimeout(resolve, 10_000).unref())
-    await Promise.race([child.done, timeout])
-    child.kill('SIGKILL')
+  try {
+    console.error(reason)
+    const child = running
+    if (child) {
+      child.kill('SIGTERM')
+      const timeout = new Promise(resolve => setTimeout(resolve, 10_000).unref())
+      await Promise.race([child.done, timeout])
+      child.kill('SIGKILL')
+    }
+    await browser?.close().catch(() => {})
+    cleanup()
+  } finally {
+    process.exit(EXIT_ERROR)
   }
-  await browser?.close().catch(() => {})
-  cleanup()
-  process.exit(EXIT_ERROR)
 }
 
-for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
   process.on(signal, () => void abort(`${signal} を受けたので中断します`))
 }
 process.on('uncaughtException', error => void abort(error))
@@ -236,18 +294,16 @@ try {
   await browser.close()
   browser = null
 
+  // 読み込めないものがあっても、差分の画像は残してから失敗にする
   const rows = compare(base.shots, current.shots)
   report(rows, sha)
-  exitCode = rows.length === 0 ? EXIT_SAME : EXIT_CHANGED
   for (const problem of base.broken) console.error(`比較元で読み込めないもの: ${problem}`)
-  if (current.broken.length > 0) {
-    for (const problem of current.broken) console.error(`読み込めないもの: ${problem}`)
-    exitCode = EXIT_ERROR
-  }
+  for (const problem of current.broken) console.error(`読み込めないもの: ${problem}`)
+  if (current.broken.length === 0) exitCode = rows.length === 0 ? EXIT_SAME : EXIT_CHANGED
 } catch (error) {
   console.error(error instanceof CheckError ? error.message : error)
 } finally {
   await browser?.close().catch(() => {})
-  cleanup()
+  if (!cleanup()) exitCode = EXIT_ERROR
 }
 process.exit(exitCode)

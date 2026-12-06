@@ -9,11 +9,19 @@ import {
   openSlide,
   serveDist,
 } from './lib/slide-browser.ts'
-import { runCommand } from './lib/spawn.ts'
+import { startCommand } from './lib/spawn.ts'
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)))
 
-const buildStatus = runCommand('pnpm', ['run', 'build:all'])
+// node にだけシグナルが届いたとき、ビルドの pnpm を残さないよう転送してから終える
+const build = startCommand('pnpm', ['run', 'build:all'])
+const forward = (signal: NodeJS.Signals) => {
+  build.kill(signal)
+  void build.done.then(() => process.exit(1))
+}
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, forward)
+const buildStatus = await build.done
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.off(signal, forward)
 if (buildStatus !== 0) process.exit(buildStatus)
 
 function formatRect(r: OverflowFinding['box']): string {
@@ -39,19 +47,14 @@ try {
       console.error(`\n${deck}: スライドが 0 枚です（描画されていません）`)
       continue
     }
-    // デッキの全スライドが最初から読み込まれるので、同じ読み込みの失敗は最初のスライドでだけ出す
-    const seen = new Set<string>()
+    // デッキの全スライドが最初から読み込まれるので、読み込みの失敗はデッキ全体として1回だけ出す
+    const broken = new Set<string>()
     for (let no = 1; no <= total; no++) {
-      const broken = (await openSlide(page, server.origin, deck, no)).filter(entry => {
-        if (seen.has(entry)) return false
-        seen.add(entry)
-        return true
-      })
+      for (const entry of await openSlide(page, server.origin, deck, no)) broken.add(entry)
       const findings = await page.evaluate(probeOverflow, no)
-      if (broken.length === 0 && findings.length === 0) continue
-      problems += broken.length + findings.length
-      console.error(`\n${deck} スライド ${no}: ${broken.length + findings.length} 件`)
-      for (const entry of broken) console.error(`  ${entry}`)
+      if (findings.length === 0) continue
+      problems += findings.length
+      console.error(`\n${deck} スライド ${no}: ${findings.length} 件`)
       for (const f of findings) {
         const kind = f.kind === 'text' ? '文字' : '画像'
         const more = f.count > 1 ? ` ほか ${f.count - 1} 件` : ''
@@ -61,6 +64,11 @@ try {
           : 'まったく見えていない'
         console.error(`    箱 ${formatRect(f.box)} / ${visible} / 切っているもの: ${f.clippedBy}`)
       }
+    }
+    if (broken.size > 0) {
+      problems += broken.size
+      console.error(`\n${deck} デッキ全体: 読み込めないものが ${broken.size} 件`)
+      for (const entry of broken) console.error(`  ${entry}`)
     }
     console.log(`${deck}: ${total} 枚を確認しました`)
   }

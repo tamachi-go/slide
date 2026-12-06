@@ -18,7 +18,7 @@ export interface OverflowFinding {
 export function probeOverflow(no: number): OverflowFinding[] {
   // 文字の箱の丸め誤差（小数の px）を許す
   const TOLERANCE = 1
-  const REPLACED = new Set(['img', 'svg', 'video', 'canvas', 'iframe', 'object', 'embed'])
+  const REPLACED = new Set(['img', 'svg', 'image', 'video', 'canvas', 'iframe', 'object', 'embed'])
 
   const canvas = document.querySelector<HTMLElement>('#slide-content')
   const page = document.querySelector<HTMLElement>(`[data-slidev-no="${no}"]`)
@@ -58,7 +58,8 @@ export function probeOverflow(no: number): OverflowFinding[] {
         style.perspective !== 'none' ||
         style.filter !== 'none' ||
         style.backdropFilter !== 'none' ||
-        paintContained(style) ||
+        /\b(layout|paint|strict|content)\b/.test(style.contain) ||
+        style.contentVisibility !== 'visible' ||
         /\b(transform|perspective|filter)\b/.test(style.willChange)
       if (establishes) return cur
       if (position === 'absolute' && style.position !== 'static') return cur
@@ -66,7 +67,7 @@ export function probeOverflow(no: number): OverflowFinding[] {
     return null
   }
 
-  type Clipper = { name: string; rect: Rect; tiny: boolean }
+  type Clipper = { name: string; rect: Rect; hidden: boolean }
 
   // el から上へ、中身を切る箱（overflow が visible 以外か contain: paint）と、最後にスライドの枠。
   // includeSelf が false なら el 自身は見ない（画像の overflow は自分の中身を切るだけ）
@@ -80,18 +81,18 @@ export function probeOverflow(no: number): OverflowFinding[] {
       const contained = paintContained(style)
       const clipX = contained || style.overflowX !== 'visible'
       const clipY = contained || style.overflowY !== 'visible'
-      // overflow はインラインの箱には効かない
+      // overflow はインラインの箱には効かない（置換要素の svg には効く）
       const inline = style.display === 'inline' || style.display === 'contents'
-      if (
-        (cur !== el || includeSelf) &&
-        (clipX || clipY) &&
-        !inline &&
+      const box =
         cur instanceof HTMLElement
-      ) {
+          ? !inline && { width: cur.offsetWidth, height: cur.offsetHeight }
+          : cur instanceof SVGSVGElement &&
+            !cur.ownerSVGElement && { width: cur.clientWidth, height: cur.clientHeight }
+      if ((cur !== el || includeSelf) && (clipX || clipY) && box) {
         const r = cur.getBoundingClientRect()
         // client* は拡大・縮小（Slidev の zoom や <Transform :scale>）の前の値なので倍率を掛ける
-        const sx = cur.offsetWidth ? r.width / cur.offsetWidth : 1
-        const sy = cur.offsetHeight ? r.height / cur.offsetHeight : 1
+        const sx = box.width ? r.width / box.width : 1
+        const sy = box.height ? r.height / box.height : 1
         const left = r.left + cur.clientLeft * sx
         const top = r.top + cur.clientTop * sy
         list.push({
@@ -102,15 +103,18 @@ export function probeOverflow(no: number): OverflowFinding[] {
             right: clipX ? left + cur.clientWidth * sx : Infinity,
             bottom: clipY ? top + cur.clientHeight * sy : Infinity,
           },
-          // sr-only や KaTeX の読み上げ用の MathML のように、1px 以下の箱で切って見えなくしているもの
-          tiny: cur.clientWidth <= 1 || cur.clientHeight <= 1,
+          // sr-only や KaTeX の読み上げ用の MathML の形（absolute で、切る向きに 1px 以下）。
+          // height: 0 などで本文が消えた崩れは absolute でないので報告する
+          hidden:
+            style.position === 'absolute' &&
+            ((clipX && cur.clientWidth <= 1) || (clipY && cur.clientHeight <= 1)),
         })
       }
       if (style.position === 'absolute' || style.position === 'fixed') {
         skipUntil = containingBlock(cur, style.position) ?? canvas
       }
     }
-    list.push({ name: 'スライドの枠', rect: origin, tiny: false })
+    list.push({ name: 'スライドの枠', rect: origin, hidden: false })
     return list
   }
 
@@ -152,6 +156,13 @@ export function probeOverflow(no: number): OverflowFinding[] {
   }
 
   const groups = new Map<string, OverflowFinding>()
+  // クラスのない別々の要素が同じ path() になるので、要素そのものでまとめる
+  const ids = new Map<Element, number>()
+  function idOf(el: Element): number {
+    let id = ids.get(el)
+    if (id === undefined) ids.set(el, (id = ids.size))
+    return id
+  }
 
   function check(
     kind: OverflowFinding['kind'],
@@ -167,7 +178,7 @@ export function probeOverflow(no: number): OverflowFinding[] {
     }
     if (!box) return
     const all = clippers(owner, includeSelf)
-    if (all.some(c => c.tiny)) return
+    if (all.some(c => c.hidden)) return
     const whole = box
     const cutBy = all.filter(c => !contains(c.rect, whole))
     if (cutBy.length === 0) return
@@ -180,8 +191,9 @@ export function probeOverflow(no: number): OverflowFinding[] {
     }
     const shown = visible.left < visible.right && visible.top < visible.bottom ? visible : null
     const clippedBy = cutBy.map(c => c.name).join(', ')
-    const where = path(kind === 'image' ? owner : closestBlock(owner))
-    const key = `${kind}\n${where}\n${clippedBy}`
+    const anchor = kind === 'image' ? owner : closestBlock(owner)
+    const where = path(anchor)
+    const key = `${kind}\n${idOf(anchor)}\n${clippedBy}`
     const group = groups.get(key)
     if (group) {
       group.count++
@@ -204,9 +216,11 @@ export function probeOverflow(no: number): OverflowFinding[] {
       return
     }
     if (!(node instanceof Element)) return
-    // display: none などで箱がなければ、子孫も描かれない
-    if (!node.checkVisibility()) return
+    // display: contents は自分の箱がないだけで子孫は描かれる。display: none などは子孫も描かれない
+    const contents = getComputedStyle(node).display === 'contents'
+    if (!contents && !node.checkVisibility()) return
     if (
+      !contents &&
       REPLACED.has(node.tagName.toLowerCase()) &&
       node.checkVisibility({ opacityProperty: true, visibilityProperty: true })
     ) {
