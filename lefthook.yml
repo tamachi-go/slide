@@ -13,6 +13,5 @@ pre-commit:
       glob: '*.vue'
       run: mise exec -- pnpm exec vize lint -c vize-lint.config.mjs {staged_files}
     oxfmt:
-      # 対応していない拡張子や ignorePatterns の対象だけがステージされたときに失敗させない
       run: mise exec -- pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true

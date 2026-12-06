@@ -3,6 +3,6 @@
   "semi": false,
   "singleQuote": true,
   "arrowParens": "avoid",
-  "ignorePatterns": ["slides/**", "pnpm-lock.yaml"],
+  "ignorePatterns": ["slides/**"],
   "sortPackageJson": false
 }
