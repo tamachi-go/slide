@@ -3,13 +3,21 @@
 スライドの文字・画像が切れていないか（`check:overflow`）と、比較元から見た目が変わっていないか（`check:visual`）を確かめるスクリプトについてまとめています<br>
 CI での動かし方は [CI の slide-check](./ci.md#slide-check) を参照してください
 
-どちらも `build:all` でビルドした `dist/` を手元で配信し、playwright の Chromium で全デッキの全スライドを `slidev export` と同じ `print=true` の表示・980x552・2倍で1枚ずつ開きます（初回は `pnpm exec playwright install chromium` が要ります）。`build:all` を通すので `slides.md` と `dist/` が書き換わります（`pnpm run dev` 中なら開いているデッキが切り替わります）
-
 ```bash
 pnpm run check:overflow                       # 切れている文字・画像があれば一覧を出して失敗
 pnpm run check:visual                         # origin/main と見た目を比べる
 pnpm run check:visual -- <ブランチ・コミット> # 比較元を指定する
 ```
+
+## 落ちた・差が出たとき
+
+- `check:overflow`（CI の `overflow`）が落ちた: 出力に出たデッキ・スライドの文字や画像を減らすか小さくします。`truncate` などでわざと切っているものも報告されるので、切らずに収まる書き方にします
+- `check:visual`（CI の `visual`）で差が出た: CI ならジョブの Summary と Artifact `slides-visual-diff`、手元なら `output/visual/` で、比較元・今・差分の画像を見比べます。意図した変更による差なら問題ありません
+- 終了コード: `check:overflow` ははみ出し・表示できない画像があると 1、`check:visual` は差なし 0・差あり 3・比べられなかった 2 です（詳しくは [`check:visual`](#checkvisual)）
+
+## 共通の動き
+
+どちらも `build:all` でビルドした `dist/` を手元で配信し、playwright の Chromium で全デッキの全スライドを `slidev export` と同じ `print=true` の表示・980x552・2倍で1枚ずつ開きます（初回は playwright の Chromium を入れておきます。[PDF への書き出し](./writing-slides.md#pdf-への書き出し) を参照）。`build:all` を通すので `slides.md` と `dist/` が書き換わります（`pnpm run dev` 中なら開いているデッキが切り替わります）
 
 ## `check:overflow`
 
@@ -23,8 +31,9 @@ pnpm run check:visual -- <ブランチ・コミット> # 比較元を指定す�
 
 ## `check:visual`
 
-比較元を一時の worktree（`git worktree add --detach`）に取り出し、比較元の lockfile で `pnpm install --frozen-lockfile` してからビルドします（`node_modules` は共有しません）。撮影は両方とも今の作業ツリーの playwright で行います。失敗・中断（Ctrl+C・SIGTERM・SIGHUP）しても、子プロセスを止めて worktree を消してから終わります。`kill -9` などで消せなかった一時の worktree は、次に動かしたときに消すコマンド付きで警告を出すので、手で消してください（自動では消しません）。`kill -9` で node だけを止めると、そのとき動いていたビルドの pnpm は終わるまで動き続けます
-
 - 差のあるスライドは `output/visual/<デッキ>/` に `<番号>-base.png`（比較元）・`-current.png`（今）・`-diff.png`（赤: チャネルの差が 16 超、橙: 16 以下）を残します。デッキやスライドの増減も差として扱い、片方にしかない画像を残します。`output/visual/` は毎回はじめに消します
 - 終了コード: 差なし 0、差あり 3、比べられなかった（ref がない・install やビルドの失敗・スライドが 0 枚・中断・一時の worktree を消せなかったときなど）2。今の作業ツリーに読み込めない画像などがあるときも、差分の画像を残したうえで 2 です。1 は Node が捕まえる前に落ちたとき（import の失敗など）なので、差ありとは区別します
+
+比較元を一時の worktree（`git worktree add --detach`）に取り出し、比較元の lockfile で `pnpm install --frozen-lockfile` してからビルドします（`node_modules` は共有しません）。撮影は両方とも今の作業ツリーの playwright で行います。失敗・中断（Ctrl+C・SIGTERM・SIGHUP）しても、子プロセスを止めて worktree を消してから終わります。`kill -9` などで消せなかった一時の worktree は、次に動かしたときに消すコマンド付きで警告を出すので、手で消してください（自動では消しません）。`kill -9` で node だけを止めると、そのとき動いていたビルドの pnpm は終わるまで動き続けます
+
 - 揺れの許容: 以前の `slidev export --format png` を撮り直すと、表紙の X ロゴ（32x32 px）の中の 279 px がチャネルの差 最大 5/255 で揺れました。この撮り方では5回撮り直して揺れは0でしたが、実測より余裕を持たせて「差のあるピクセルが 32x32 = 1024 px 以下」かつ「チャネルの差が最大 16 以下」なら同じとみなします。色を少し変えたとき（差は 12 でも数千〜数万 px）はピクセル数で、文字を変えたとき（数百 px でも差は 255）は差の大きさで拾えます。差が 16 以下で 1024 px 以下の変更は見逃します

@@ -15,22 +15,24 @@ PR と `main` への push で `.github/workflows/lint.yml`（チェック名 `li
 
 ## cspell
 
-PR と `main` への push で `.github/workflows/cspell.yml`（チェック名 `cspell`）が [cspell-action](https://github.com/streetsidesoftware/cspell-action) で `cspell.config.yaml` の設定どおりに誤字を確かめます<br>
+PR と `main` への push で `.github/workflows/cspell.yml`（チェック名 `cspell`）が [cspell-action](https://github.com/streetsidesoftware/cspell-action) で `cspell.config.yaml` の設定どおりに、変更のあったファイルの誤字を確かめます（cspell-action の既定の `incremental_files_only`）<br>
 辞書に単語を足すときは [誤字対策](./development.md#誤字対策) を参照してください
 
 ## slide-check
 
 PR では `.github/workflows/slide-check.yml` が [`check:overflow`・`check:visual`](./checks.md) の両方を動かします（どちらもすべての PR。スタイル・コンポーネント・依存の更新でも見た目が変わるため）
 
-- `overflow`: はみ出しがあれば落ちます
-- `visual`: マージ先の今の先端（PR のマージコミットの1つ目の親）と比べます。本文を変える PR では差が出るのが正しいので、差あり（終了コード 3）では落とさず、ジョブの Summary に一覧を出し、画像を Artifact `slides-visual-diff` に残します。それ以外の失敗では落ちます
+- チェック名 `overflow`: `pnpm run check:overflow` を実行し、はみ出しがあれば落ちます
+- チェック名 `visual`: `pnpm run check:visual -- HEAD^1` でマージ先の今の先端（PR のマージコミットの1つ目の親）と比べます。本文を変える PR では差が出るのが正しいので、差あり（終了コード 3）では落とさず、「見た目の差」の warning を出し、ジョブの Summary に一覧を出し、画像を Artifact `slides-visual-diff` に残します。それ以外の失敗では落ちます
+
+落ちた・差が出たときの見方は [はみ出し・見た目の確認](./checks.md#落ちた差が出たとき) を参照してください
 
 ## export-pdf
 
 `slides/` に変更のあった push / PR では `.github/workflows/export-pdf.yml` が変更されたスライドだけを PDF にエクスポートし、Actions の実行結果に Artifact `slides-pdf` として添付します<br>
 全件まとめて出力したい場合は Actions タブから `Export PDF` を手動実行（`workflow_dispatch`）してください
 
-## deploy-pages
+## deploy-pages（GitHub Pages への公開）
 
 `main` に push すると GitHub Actions（`.github/workflows/deploy-pages.yml`）が `pnpm run build:all` で `slides/` 配下の全イベントをビルドし、GitHub Pages にアーカイブとして公開します<br>
 Actions タブから `Deploy to GitHub Pages` を手動実行（`workflow_dispatch`）しても公開できます
@@ -46,3 +48,9 @@ Actions タブから `Deploy to GitHub Pages` を手動実行（`workflow_dispat
   - リリースから 7 日（npm パッケージのメジャーは pnpm も含めて 14 日）経つまで PR を作りません。`.node-version` の Node.js は 7 日待ち、LTS のバージョンにだけ上げます。脆弱性修正は待たずに作ります
   - Slidev（`@slidev/*`）はまとめて 1 PR、devDependencies のマイナー・パッチもまとめて 1 PR にします。`@types/node` のメジャー更新は Dependency Dashboard で承認したときだけ作ります
 - Dependabot（[`.github/dependabot.yml`](../.github/dependabot.yml)）: GitHub Actions のみ。action を上げる PR で `.github/workflows/actions.lock` も一緒に再生成するため
+
+Renovate・Dependabot の PR を受けたら、次の順に見ます
+
+1. `build`・`lint` が通っているか（Slidev などが壊れていないか）
+2. `slide-check` の `overflow` が通り、`visual` に差がないか（依存の更新では本文は変わらないので、差がないのが普通です）
+3. 差があれば Artifact `slides-visual-diff` の画像で、どのスライドがどう変わったかを確かめる
