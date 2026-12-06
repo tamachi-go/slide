@@ -5,7 +5,7 @@ import { requireArgs } from './lib/args.ts'
 
 const [name] = requireArgs(1, [
   '使い方: pnpm run gen -- <スライド名>',
-  '例:     pnpm run gen -- 20260820',
+  '例:     pnpm run gen -- 20261218',
 ])
 
 const filePath = `slides/${name}.md`

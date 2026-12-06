@@ -74,11 +74,11 @@ PR と `main` への push で `.github/workflows/lint.yml`（チェック名 `li
 
 ## スライドの作成・切り替え
 
-スライドは `slides/<名前>.md` として1本ずつ管理し、実行時の入口となる `slides.md`（Git管理外）を `switch` コマンドで切り替えます
+スライドは `slides/<名前>.md` として1本ずつ管理し、実行時の入口となる `slides.md`（Git管理外）を `switch` コマンドで切り替えます。名前は開催日の `YYYYMMDD` にします
 
 ```bash
-pnpm run gen -- 20260820      # slides/20260820.md を新規作成
-pnpm run switch -- 20260820   # slides.md をそのファイルに切り替え
+pnpm run gen -- 20261218      # slides/20261218.md を新規作成
+pnpm run switch -- 20261218   # slides.md をそのファイルに切り替え
 ```
 
 ## レイアウト
