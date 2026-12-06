@@ -48,9 +48,11 @@ try {
       continue
     }
     // デッキの全スライドが最初から読み込まれるので、読み込みの失敗はデッキ全体として1回だけ出す
-    const broken = new Set<string>()
+    const broken = new Map<string, number>()
     for (let no = 1; no <= total; no++) {
-      for (const entry of await openSlide(page, server.origin, deck, no)) broken.add(entry)
+      for (const entry of await openSlide(page, server.origin, deck, no)) {
+        if (!broken.has(entry)) broken.set(entry, no)
+      }
       const findings = await page.evaluate(probeOverflow, no)
       if (findings.length === 0) continue
       problems += findings.length
@@ -68,7 +70,8 @@ try {
     if (broken.size > 0) {
       problems += broken.size
       console.error(`\n${deck} デッキ全体: 読み込めないものが ${broken.size} 件`)
-      for (const entry of broken) console.error(`  ${entry}`)
+      for (const [entry, no] of broken)
+        console.error(`  ${entry}（最初に見つけたのはスライド ${no}）`)
     }
     console.log(`${deck}: ${total} 枚を確認しました`)
   }

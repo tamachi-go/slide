@@ -78,7 +78,7 @@ export function probeOverflow(no: number): OverflowFinding[] {
       if (skipUntil && cur !== skipUntil) continue
       skipUntil = null
       const style = getComputedStyle(cur)
-      const contained = paintContained(style)
+      const contained = paintContained(style) || style.contentVisibility !== 'visible'
       const clipX = contained || style.overflowX !== 'visible'
       const clipY = contained || style.overflowY !== 'visible'
       // overflow はインラインの箱には効かない（置換要素の svg には効く）
@@ -103,10 +103,10 @@ export function probeOverflow(no: number): OverflowFinding[] {
             right: clipX ? left + cur.clientWidth * sx : Infinity,
             bottom: clipY ? top + cur.clientHeight * sy : Infinity,
           },
-          // sr-only や KaTeX の読み上げ用の MathML の形（absolute で、切る向きに 1px 以下）。
+          // sr-only や KaTeX の読み上げ用の MathML の形（absolute・fixed で、切る向きに 1px 以下）。
           // height: 0 などで本文が消えた崩れは absolute でないので報告する
           hidden:
-            style.position === 'absolute' &&
+            (style.position === 'absolute' || style.position === 'fixed') &&
             ((clipX && cur.clientWidth <= 1) || (clipY && cur.clientHeight <= 1)),
         })
       }
@@ -147,12 +147,24 @@ export function probeOverflow(no: number): OverflowFinding[] {
     }
   }
 
-  function closestBlock(el: Element): Element {
+  const FLOW_BLOCKS = new Set(['block', 'list-item', 'flex', 'grid', 'table', 'flow-root'])
+
+  // 指摘をまとめる単位。いちばん近いブロックの箱だが、inline-block や表のセル・行、svg などの中に
+  // あるときはその外のブロックまで上がる（KaTeX の内部の span、表の各セル、図の各ラベル、箇条書きの各項目を1件にまとめるため）
+  function groupAnchor(el: Element): Element {
+    let anchor: Element | null = null
     for (let cur: Element | null = el; cur && cur !== page; cur = parentOf(cur)) {
       const display = getComputedStyle(cur).display
-      if (!display.startsWith('inline') && display !== 'contents') return cur
+      // svg（mermaid の図など）の中は図ごと1件にする
+      if (cur instanceof SVGElement) anchor = null
+      else if (FLOW_BLOCKS.has(display)) anchor ??= cur
+      else if (display !== 'inline' && display !== 'contents') anchor = null
     }
-    return el
+    // 箇条書きは項目ごとでなくリストごとにまとめる
+    if (anchor && getComputedStyle(anchor).display === 'list-item' && anchor.parentElement) {
+      return anchor.parentElement
+    }
+    return anchor ?? el
   }
 
   const groups = new Map<string, OverflowFinding>()
@@ -191,7 +203,7 @@ export function probeOverflow(no: number): OverflowFinding[] {
     }
     const shown = visible.left < visible.right && visible.top < visible.bottom ? visible : null
     const clippedBy = cutBy.map(c => c.name).join(', ')
-    const anchor = kind === 'image' ? owner : closestBlock(owner)
+    const anchor = kind === 'image' ? owner : groupAnchor(owner)
     const where = path(anchor)
     const key = `${kind}\n${idOf(anchor)}\n${clippedBy}`
     const group = groups.get(key)

@@ -144,16 +144,16 @@ pnpm run check:visual -- <ブランチ・コミット> # 比較元を指定す�
 
 ### `check:overflow`
 
-文字（行ごとの箱）と画像（`img`・`svg`・`video`・`canvas`・`iframe` など）が、スライドの枠か、中身を切る祖先（`overflow` が `visible` 以外、`contain: paint`・`strict`・`content`）で切られていたら報告し、終了コード 1 で終わります。同じ箱の中で同じものに切られているものは1件にまとめます。dist への 4xx・表示できない画像と、スライドが 0 枚のデッキ（JS が読み込めないなど）も失敗にします
+文字（行ごとの箱）と画像（`img`・`svg`・`video`・`canvas`・`iframe` など）が、スライドの枠か、中身を切る祖先（`overflow` が `visible` 以外、`contain: paint`・`strict`・`content`、`content-visibility` が `visible` 以外、外側の `svg`）で切られていたら報告し、終了コード 1 で終わります。同じものに切られている文字は、いちばん近いブロック（表のセルや数式の内部ではなく、その外の表や段落）ごとに1件にまとめます。dist への 4xx・表示できない画像と、スライドが 0 枚のデッキ（JS が読み込めないなど）も失敗にします
 
-- 見ないもの: 背景だけの要素（`Cover`・`End` の `.stripe` など）、`opacity: 0`・`visibility: hidden` の要素、`position: absolute` で、切る向きの幅か高さが 1px 以下の箱の中の文字（`sr-only`・KaTeX の MathML のような読み上げ用。absolute でない `height: 0` などで本文が消えたものは報告します）。`position: absolute`・`fixed` の要素は、その要素を位置づける箱より内側の祖先には切られないものとして扱います。`zoom` や `<Transform :scale>` で拡大・縮小した箱も倍率どおりに見ます
+- 見ないもの: 背景だけの要素（`Cover`・`End` の `.stripe` など）、`opacity: 0`・`visibility: hidden` の要素、`position: absolute`・`fixed` で、切る向きの幅か高さが 1px 以下の箱の中の文字（`sr-only`・KaTeX の MathML のような読み上げ用。absolute でない `height: 0` などで本文が消えたものは報告します）。`position: absolute`・`fixed` の要素は、その要素を位置づける箱より内側の祖先には切られないものとして扱います。`zoom` や `<Transform :scale>` で拡大・縮小した箱も倍率どおりに見ます
 - 見逃すもの: CSS の背景画像（`background-image`）、疑似要素（`::before`・`::after`）の `content`、`clip-path`・`mask`・`clip` で切られたもの、要素どうしの重なり、クリック（`v-click`）の途中の状態（最後のクリックまで進めた状態だけを見るので、`v-click.hide` などで途中だけ出る要素は見ません）。回転した要素は回転後の外接矩形で見るので、枠の際では誤検出することがあります
 - わざと切っているもの（`truncate`・`line-clamp`、コードブロックの `maxHeight`）も報告します。`src` が空の画像や、外部 URL で読み込めなかった画像も失敗になります
 - macOS と Linux（CI）で確かめています。Windows は対象外です
 
 ### `check:visual`
 
-比較元を一時の worktree（`git worktree add --detach`）に取り出し、比較元の lockfile で `pnpm install --frozen-lockfile` してからビルドします（`node_modules` は共有しません）。撮影は両方とも今の作業ツリーの playwright で行います。失敗・中断（Ctrl+C・SIGTERM・SIGHUP）しても、子プロセスを止めて worktree を消してから終わります。`kill -9` などで消せなかった一時の worktree は、次に動かしたときに消します
+比較元を一時の worktree（`git worktree add --detach`）に取り出し、比較元の lockfile で `pnpm install --frozen-lockfile` してからビルドします（`node_modules` は共有しません）。撮影は両方とも今の作業ツリーの playwright で行います。失敗・中断（Ctrl+C・SIGTERM・SIGHUP）しても、子プロセスを止めて worktree を消してから終わります。`kill -9` などで消せなかった一時の worktree は、次に動かしたときに消すコマンド付きで警告を出すので、手で消してください（自動では消しません）。`kill -9` で node だけを止めると、そのとき動いていたビルドの pnpm は終わるまで動き続けます
 
 - 差のあるスライドは `output/visual/<デッキ>/` に `<番号>-base.png`（比較元）・`-current.png`（今）・`-diff.png`（赤: チャネルの差が 16 超、橙: 16 以下）を残します。デッキやスライドの増減も差として扱い、片方にしかない画像を残します。`output/visual/` は毎回はじめに消します
 - 終了コード: 差なし 0、差あり 3、比べられなかった（ref がない・install やビルドの失敗・スライドが 0 枚・中断・一時の worktree を消せなかったときなど）2。今の作業ツリーに読み込めない画像などがあるときも、差分の画像を残したうえで 2 です。1 は Node が捕まえる前に落ちたとき（import の失敗など）なので、差ありとは区別します

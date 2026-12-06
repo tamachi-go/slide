@@ -131,15 +131,25 @@ export async function openSlide(
     const brokenImages = await page.evaluate(async () => {
       await document.fonts.ready
       await Promise.all(Array.from(document.images, image => image.decode().catch(() => {})))
+      // src が空だと currentSrc がページの URL になるので、要素の情報で画像を示す
       return Array.from(document.images)
         .filter(image => image.complete && image.naturalWidth === 0)
-        .map(image => image.currentSrc || image.src)
+        .map(image => ({
+          src: image.getAttribute('src') ? image.currentSrc || image.src : '',
+          element: [
+            `img${[...image.classList].map(c => `.${c}`).join('')}`,
+            image.alt && `alt="${image.alt}"`,
+            image.closest('[data-slidev-no]')?.getAttribute('data-slidev-no') &&
+              `スライド ${image.closest('[data-slidev-no]')?.getAttribute('data-slidev-no')} の中`,
+          ]
+            .filter(Boolean)
+            .join(' '),
+        }))
     })
-    for (const src of brokenImages) {
-      const path = local(src)
-      if (![...broken].some(entry => path && entry.includes(path))) {
-        broken.add(`表示できない画像 ${path ?? src}`)
-      }
+    for (const { src, element } of brokenImages) {
+      const path = src ? local(src) : null
+      if (path && [...broken].some(entry => entry.includes(path))) continue
+      broken.add(`表示できない画像 ${path ?? (src || '(src が空)')}（${element}）`)
     }
   } finally {
     page.off('response', onResponse)
