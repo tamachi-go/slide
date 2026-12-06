@@ -1,13 +1,16 @@
 <script setup lang="ts">
-withDefaults(defineProps<{
-  ssid: string
-  pass: string
-  compact?: boolean
-}>(), {
-  ssid: 'XXX',
-  pass: 'XXX',
-  compact: false,
-})
+withDefaults(
+  defineProps<{
+    ssid: string
+    pass: string
+    compact?: boolean
+  }>(),
+  {
+    ssid: 'XXX',
+    pass: 'XXX',
+    compact: false,
+  },
+)
 </script>
 
 <template>

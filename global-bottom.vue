@@ -8,9 +8,7 @@ const showHashtag = computed(() => !layoutsWithoutHashtag.has(currentLayout.valu
 </script>
 
 <template>
-  <div v-if="showHashtag" class="hashtag">
-    #tamachigo
-  </div>
+  <div v-if="showHashtag" class="hashtag">#tamachigo</div>
 </template>
 
 <style scoped>

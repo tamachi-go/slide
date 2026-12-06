@@ -10,7 +10,11 @@
     "export": "node scripts/export-pdf-slide.mjs",
     "switch": "node scripts/switch-slide.mjs",
     "gen": "node scripts/generate-slide.mjs",
-    "qr": "node scripts/generate-qr.mjs"
+    "qr": "node scripts/generate-qr.mjs",
+    "lint": "oxlint && vize lint -c vize-lint.config.mjs '**/*.vue'",
+    "lint:fix": "oxlint --fix && vize lint -c vize-lint.config.mjs --fix '**/*.vue'",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check"
   },
   "dependencies": {
     "@slidev/cli": "53.1.0",
@@ -21,6 +25,9 @@
   },
   "devDependencies": {
     "@types/node": "26.6.6",
-    "playwright-chromium": "1.65.1"
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "playwright-chromium": "1.65.1",
+    "vize": "0.839.0"
   }
 }

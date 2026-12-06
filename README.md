@@ -19,9 +19,14 @@ npm install -g pnpm
 pnpm -v
 ```
 
-### Gitフック（誤字チェック）
+### Gitフック（誤字チェック・lint・整形）
 
-コミット時に [lefthook](https://github.com/evilmartians/lefthook) でステージしたファイルに cSpell をかけます（CIの `cSpell` ワークフローと同じチェック）<br>
+コミット時に [lefthook](https://github.com/evilmartians/lefthook) でステージしたファイルに以下をかけます（CIの `cSpell`・`Lint` ワークフローと同じチェック）<br>
+
+- cSpell（誤字チェック）
+- oxlint・vize（lint。エラーがあるとコミットを止めます）
+- oxfmt（整形。整形した結果をそのままステージし直します）
+
 lefthook のバージョンは [mise](https://mise.jdx.dev) で `mise.toml` に固定しています。Node.js は mise も CI と同じ `.node-version` を読みます。Docker は不要です
 
 clone後に一度だけ以下を実行してください
@@ -39,6 +44,23 @@ mise exec -- lefthook install  # Gitフックを設定
 pnpm install
 ```
 
+## lint・整形
+
+| ツール                                             | 対象                                                                                          | 設定                   |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------- |
+| [oxlint](https://oxc.rs/docs/guide/usage/linter)   | `scripts/*.mjs` と `.vue` の `<script>`                                                       | `.oxlintrc.json`       |
+| [vize](https://vizejs.dev)（Patina）               | `.vue`（テンプレートと Vue 固有の書き方）                                                     | `vize-lint.config.mjs` |
+| [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `.vue`・`.mjs`・`.css`・JSON・YAML・README など（`slides/` は Slidev 独自の記法なので対象外） | `.oxfmtrc.json`        |
+
+```bash
+pnpm run lint       # oxlint と vize で lint
+pnpm run lint:fix   # 自動で直せるものを直す
+pnpm run fmt        # oxfmt で整形
+pnpm run fmt:check  # 整形済みか確認だけする（CI と同じ）
+```
+
+PR と `main` への push で `.github/workflows/lint.yml`（チェック名 `lint`）が `pnpm run lint` と `pnpm run fmt:check` を実行します。警告では落ちず、エラーがあるときだけ落ちます
+
 ## スライドの作成・切り替え
 
 スライドは `slides/<名前>.md` として1本ずつ管理し、実行時の入口となる `slides.md`（Git管理外）を `switch` コマンドで切り替えます
@@ -53,11 +75,11 @@ pnpm run switch -- 2026-08-20-tamachi-go-01   # slides.md をそのファイル�
 `layouts/` に tamachi.go 用のレイアウトがあります<br>
 formatterの `layout` に指定して使います（`pnpm run gen` で生成される雛形は最初から一通り使っています）
 
-| layout | 用途 |
-| --- | --- |
-| `Cover` | 表紙（イベント名・日時・会場） |
-| `Section` | 章区切り（見出しのみを想定、本文は載せない） |
-| `End` | 締めのスライド |
+| layout       | 用途                                                         |
+| ------------ | ------------------------------------------------------------ |
+| `Cover`      | 表紙（イベント名・日時・会場）                               |
+| `Section`    | 章区切り（見出しのみを想定、本文は載せない）                 |
+| `End`        | 締めのスライド                                               |
 | （指定なし） | 通常の本文スライド（`style.css` でブランドカラーを適用済み） |
 
 配色はロゴ（`public/images/common/square.png`）から抽出したブランドカラーです

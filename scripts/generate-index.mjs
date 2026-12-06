@@ -9,15 +9,13 @@ const files = readdirSync('slides')
 
 function extractTitle(content, fallback) {
   const match = content.match(/^---\n([\s\S]*?)\n---/)
-  if (!match)
-    return fallback
+  if (!match) return fallback
   const titleLine = match[1].split('\n').find(line => line.startsWith('title:'))
-  if (!titleLine)
-    return fallback
+  if (!titleLine) return fallback
   return titleLine.replace('title:', '').trim() || fallback
 }
 
-const items = files.map((f) => {
+const items = files.map(f => {
   const name = f.replace(/\.md$/, '')
   const content = readFileSync(`slides/${f}`, 'utf-8')
   const title = extractTitle(content, name)
