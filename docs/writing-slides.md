@@ -44,7 +44,7 @@ frontmatter の `layout` に指定して使います（`pnpm run gen` で生成�
 
 ### ハッシュタグ（hashtag）
 
-`Cover` の右上には X のハッシュタグとそのページを開く QR コードが、表紙以外の右下にはハッシュタグが出ます。既定は `#tamachigo` で、別のタグにするときはデッキの先頭の frontmatter に `#` を付けずに書くと、表紙と右下の両方が切り替わります
+`Cover` レイアウトの右上には X のハッシュタグとそのページを開く QR コードが、`Cover` レイアウト以外のスライドの右下にはハッシュタグが出ます。既定は `#tamachigo` で、別のタグにするときはデッキの1枚目の frontmatter に `#` を付けずに書くと、両方が切り替わります
 
 ```md
 ---
@@ -55,10 +55,14 @@ hashtag: goconnectday
 ---
 ```
 
-QR コードは `public/images/common/hashtag_qr_<タグ>.png` を使います。新しいタグは先に作っておきます（無いと [`check:overflow`](./checks.md#checkoverflow) で表示できない画像として報告されます）
+- 読むのは1枚目の frontmatter だけです。2枚目以降に書いても、1枚目に `hide` を付けても、何も言われずに `#tamachigo` のままになります
+- `hashtag: #goconnectday` のように引用符なしで `#` を付けると YAML のコメントになり、何も言われずに `#tamachigo` のままになります（どのチェックでも落ちません）
+- 表紙は `layout: Cover`（大文字始まり）で指定します。`cover` や `layout` の省略では seriph の表紙になり、表紙にハッシュタグも QR コードも出ません
+
+新しいタグでは、QR コードを `public/images/common/hashtag_qr_<タグを小文字にしたもの>.png` に作り、タグを `project-words.txt` に足します（足さないと [cSpell](./ci.md#cspell) で落ちます）。QR コードが無いと [`check:overflow`](./checks.md#checkoverflow) で dist への 404（読み込めないもの）として報告されます
 
 ```bash
-pnpm run qr -- 'https://x.com/hashtag/<タグ>?src=hashtag_click&f=live' common/hashtag_qr_<タグ>.png
+pnpm run qr -- 'https://x.com/hashtag/<タグ>?src=hashtag_click&f=live' common/hashtag_qr_<タグを小文字にしたもの>.png
 ```
 
 ### ダークモード（colorSchema）
@@ -85,7 +89,7 @@ OS/ブラウザのダークモードに引っ張られないよう `switch` が�
 | `AboutTamachiGo` | 「tamachi.goとは」の本文と地図（`note` で箇条書きを1つ足せる）                                |
 | `NfcTagInfo`     | NFC コイン・ステッカーの紹介                                                                  |
 | `WifiInfo`       | 会場の Wi-Fi の SSID とパスワード（`ssid`・`pass`。`compact` で1行の小さい表示）              |
-| `XHashtag`       | X のロゴとハッシュタグ（`hashtag`。既定は `tamachigo`。`Cover` レイアウトが使う）             |
+| `XHashtag`       | X のロゴとハッシュタグ（`hashtag`。既定はデッキのハッシュタグ。`Cover` レイアウトが使う）     |
 
 ### QR コード
 

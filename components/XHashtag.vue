@@ -1,11 +1,14 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { assetUrl } from '../utils/asset-url'
-import { defaultHashtag, formatHashtag } from '../utils/hashtag'
+import { formatHashtag, useDeckHashtag } from '../utils/hashtag'
 
-const { hashtag = defaultHashtag } = defineProps<{
+const { hashtag: hashtagProp } = defineProps<{
   hashtag?: string
 }>()
 
+const deckHashtag = useDeckHashtag()
+const hashtag = computed(() => hashtagProp ?? deckHashtag.value)
 const logoSrc = assetUrl('/images/common/x_logo.png')
 </script>
 

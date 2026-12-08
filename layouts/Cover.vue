@@ -15,7 +15,7 @@ const hashtagQrSrc = computed(() => assetUrl(hashtagQrPath(hashtag.value)))
     <div class="stripe" />
     <img :src="gopherSrc" class="gopher" alt="" />
     <div class="absolute right-8 top-8 z-20 w-52 text-center">
-      <XHashtag :hashtag="hashtag" />
+      <XHashtag />
       <img
         :src="hashtagQrSrc"
         class="mt-0 w-full"
