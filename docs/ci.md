@@ -53,7 +53,9 @@ Actions タブから `Deploy to GitHub Pages` を手動実行（`workflow_dispat
 
 - workflow の `uses:` を足す・変えるときは `gh actions-lock` で `.github/workflows/actions.lock` を作り直し、一緒にコミットします（lock は手で編集しません）。このリポジトリは lock を導入済みで、workflow が使う action は lock にあるものでなければならず、実行されるのは lock に固定したコミットです（[GitHub Docs](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles)）。`gh actions-lock` は拡張なので、入っていなければ `gh extension install github/gh-actions-lock` で入れます
 - `pnpm-workspace.yaml` の `minimumReleaseAge: 2880`（公開から 2 日未満の版を解決しない）は外しません
-- ビルドスクリプトを持つ依存は `pnpm-workspace.yaml` の `allowBuilds` に入っていないと `pnpm install` が落ちます。落ちても機械的に足さず、本当にビルドスクリプトが要る依存か確かめてから足します
+- ビルドスクリプトを持つ依存は `pnpm-workspace.yaml` の `permissions` で `build: true` にしていないと `pnpm install` が落ちます。落ちても機械的に足さず、本当にビルドスクリプトが要る依存か確かめてから足します
+- `permissions` は pnpm 12.11 以上が前提です（`package.json` の `packageManager` の版）。古い pnpm で版の自動切り替えを切って入れると、`playwright-chromium` のビルドが黙って飛ばされることがあります
+- 依存が同梱する agent skills（`.claude/skills` などにリンクされる指示書やスクリプト）は原則として承認しません。`pnpm install` の最後に「Packages awaiting approval」で skills が出たら、中身を読んで判断し、拒否するなら `permissions` のそのパッケージに `skills: false` を書きます。`pnpm approve '!<パッケージ名>'` では build など承認待ちでない権限まで拒否されることがあるので、build を許可している依存には使いません
 
 Renovate・Dependabot の PR を受けたら、次の順に見ます
 
