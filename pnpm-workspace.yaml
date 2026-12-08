@@ -5,6 +5,12 @@ minimumReleaseAge: 2880
 
 # `playwright-chromium` is needed for `slidev export` (PDF/PNG/PPTX) and has a
 # postinstall script that downloads the browser. pnpm errors on unapproved
-# build scripts by default (`strictDepBuilds: true`), so allowlist it up-front.
-allowBuilds:
-  playwright-chromium: true
+# build scripts by default (`strictDepBuilds: true`), so approve it up-front.
+# `@slidev/cli` ships agent skills. Deny them: their content changes with each
+# dependency update, and they set up Node.js/pnpm differently from this repo
+# (mise and `.node-version`).
+permissions:
+  '@slidev/cli':
+    skills: false
+  playwright-chromium:
+    build: true
