@@ -40,3 +40,5 @@ requestfailed
 attributify
 frontmatter
 worktrees
+goconnectday
+headmatter

@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { assetUrl } from '../utils/asset-url'
+import { formatHashtag, hashtagQrPath, useDeckHashtag } from '../utils/hashtag'
 
+const hashtag = useDeckHashtag()
 const gopherSrc = assetUrl('/images/common/gopher_only.png')
-const hashtagQrSrc = assetUrl('/images/common/hashtag_qr.png')
+const hashtagQrSrc = computed(() => assetUrl(hashtagQrPath(hashtag.value)))
 </script>
 
 <template>
@@ -12,8 +15,12 @@ const hashtagQrSrc = assetUrl('/images/common/hashtag_qr.png')
     <div class="stripe" />
     <img :src="gopherSrc" class="gopher" alt="" />
     <div class="absolute right-8 top-8 z-20 w-52 text-center">
-      <XHashtag />
-      <img :src="hashtagQrSrc" class="mt-0 w-full" alt="Xのハッシュタグページを開くQRコード" />
+      <XHashtag :hashtag="hashtag" />
+      <img
+        :src="hashtagQrSrc"
+        class="mt-0 w-full"
+        :alt="`Xのハッシュタグ ${formatHashtag(hashtag)} のページを開くQRコード`"
+      />
     </div>
     <div class="content relative z-10 max-w-140">
       <slot />

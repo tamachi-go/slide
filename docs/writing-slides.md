@@ -42,6 +42,25 @@ frontmatter の `layout` に指定して使います（`pnpm run gen` で生成�
 
 配色はロゴから取ったティールを基調に `style.css` でまとめて定義しています（変数と用途は [開発の手引きの配色](./development.md#配色)）
 
+### ハッシュタグ（hashtag）
+
+`Cover` の右上には X のハッシュタグとそのページを開く QR コードが、表紙以外の右下にはハッシュタグが出ます。既定は `#tamachigo` で、別のタグにするときはデッキの先頭の frontmatter に `#` を付けずに書くと、表紙と右下の両方が切り替わります
+
+```md
+---
+theme: seriph
+title: Go Connect Day
+layout: Cover
+hashtag: goconnectday
+---
+```
+
+QR コードは `public/images/common/hashtag_qr_<タグ>.png` を使います。新しいタグは先に作っておきます（無いと [`check:overflow`](./checks.md#checkoverflow) で表示できない画像として報告されます）
+
+```bash
+pnpm run qr -- 'https://x.com/hashtag/<タグ>?src=hashtag_click&f=live' common/hashtag_qr_<タグ>.png
+```
+
 ### ダークモード（colorSchema）
 
 OS/ブラウザのダークモードに引っ張られないよう `switch` が生成する `slides.md` に `colorSchema: light` を固定で入れています（`src` で読み込む `slides/*.md` 側に書いても効かないので注意）
@@ -66,7 +85,7 @@ OS/ブラウザのダークモードに引っ張られないよう `switch` が�
 | `AboutTamachiGo` | 「tamachi.goとは」の本文と地図（`note` で箇条書きを1つ足せる）                                |
 | `NfcTagInfo`     | NFC コイン・ステッカーの紹介                                                                  |
 | `WifiInfo`       | 会場の Wi-Fi の SSID とパスワード（`ssid`・`pass`。`compact` で1行の小さい表示）              |
-| `XHashtag`       | X のロゴと `#tamachigo`（`Cover` レイアウトが使う）                                           |
+| `XHashtag`       | X のロゴとハッシュタグ（`hashtag`。既定は `tamachigo`。`Cover` レイアウトが使う）             |
 
 ### QR コード
 

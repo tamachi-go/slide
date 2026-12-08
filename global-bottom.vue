@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useNav } from '@slidev/client'
+import { formatHashtag, useDeckHashtag } from './utils/hashtag'
 
 const { currentLayout } = useNav()
+const hashtag = useDeckHashtag()
 const layoutsWithoutHashtag = new Set(['cover'])
 const showHashtag = computed(() => !layoutsWithoutHashtag.has(currentLayout.value.toLowerCase()))
 </script>
 
 <template>
-  <div v-if="showHashtag" class="hashtag">#tamachigo</div>
+  <div v-if="showHashtag" class="hashtag">{{ formatHashtag(hashtag) }}</div>
 </template>
 
 <style scoped>
