@@ -7,7 +7,7 @@ minimumReleaseAge: 2880
 # postinstall script that downloads the browser. pnpm errors on unapproved
 # build scripts by default (`strictDepBuilds: true`), so approve it up-front.
 # `@slidev/cli` ships agent skills. Deny them: their content changes with each
-# dependency update, and they set up Node.js/pnpm differently from this repo
+# dependency update, and they install Node.js differently from this repo
 # (mise and `.node-version`).
 permissions:
   '@slidev/cli':
