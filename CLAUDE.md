@@ -41,7 +41,7 @@
 
 - GitHub Actions は Dependabot、それ以外（npm・pnpm・Node.js・lefthook）は Renovate が更新する
 - workflow の `uses:` を変えたら `gh actions-lock` で `actions.lock` を作り直して一緒にコミットする。`minimumReleaseAge`・`permissions`（ビルドと agent skills の承認）の扱いも含め [依存関係の更新](docs/ci.md#依存関係の更新)
-- `pnpm install` の最後に「Run "pnpm approve"」と出ても、`pnpm approve --all` などで承認しない。agent skills は承認しない（[依存関係の更新](docs/ci.md#依存関係の更新)）
+- `pnpm install` の最後に「Run "pnpm approve"」と出ても、`pnpm approve --all` などで承認しない。Claude は agent skills を承認しない（承認するかはユーザーが中身を読んで決める。[依存関係の更新](docs/ci.md#依存関係の更新)）
 - PR の CI は `build`・`lint`・`cspell`・`overflow`・`visual`、`slides/` を変えたときは `export`（PDF）
 
 ## 進め方

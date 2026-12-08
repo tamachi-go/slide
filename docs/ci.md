@@ -55,7 +55,7 @@ Actions タブから `Deploy to GitHub Pages` を手動実行（`workflow_dispat
 - `pnpm-workspace.yaml` の `minimumReleaseAge: 2880`（公開から 2 日未満の版を解決しない）は外しません
 - ビルドスクリプトを持つ依存は `pnpm-workspace.yaml` の `permissions` で `build: true` にしていないと `pnpm install` が落ちます。落ちても機械的に足さず、本当にビルドスクリプトが要る依存か確かめてから足します
 - `permissions` は pnpm 12.11 以上が前提です（`package.json` の `packageManager` の版）。古い pnpm で版の自動切り替えを切って入れると、`playwright-chromium` のビルドが黙って飛ばされることがあります
-- 依存が同梱する agent skills（`.claude/skills` などにリンクされる指示書）は原則として承認しません。`pnpm install` の最後に「Packages awaiting approval」で skills が出たら、中身を読んで判断し、拒否するなら `permissions` のそのパッケージに `skills: false` を書きます。`pnpm approve '!<パッケージ名>'` はそのパッケージの build も含めてすべて拒否するので、build を許可している依存には使いません
+- 依存が同梱する agent skills（`.claude/skills` などにリンクされる指示書やスクリプト）は原則として承認しません。`pnpm install` の最後に「Packages awaiting approval」で skills が出たら、中身を読んで判断し、拒否するなら `permissions` のそのパッケージに `skills: false` を書きます。`pnpm approve '!<パッケージ名>'` では build など承認待ちでない権限まで拒否されることがあるので、build を許可している依存には使いません
 
 Renovate・Dependabot の PR を受けたら、次の順に見ます
 
