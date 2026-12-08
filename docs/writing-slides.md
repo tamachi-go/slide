@@ -42,6 +42,31 @@ frontmatter の `layout` に指定して使います（`pnpm run gen` で生成�
 
 配色はロゴから取ったティールを基調に `style.css` でまとめて定義しています（変数と用途は [開発の手引きの配色](./development.md#配色)）
 
+### ハッシュタグ（hashtag）
+
+`Cover` レイアウトの右上には X のハッシュタグとそのページを開く QR コードが、`Cover` レイアウト以外のスライドの右下にはハッシュタグが出ます。既定は `#tamachigo` で、別のタグにするときはデッキの最初のスライド（表紙）の frontmatter に `#` を付けずに書くと、両方が切り替わります
+
+```md
+---
+theme: seriph
+title: Go Connect Day
+layout: Cover
+hashtag: goconnectday
+---
+```
+
+- 読むのは表示される最初のスライド（`hide`・`disabled` のスライドは数えない）の frontmatter だけです。`hide`・`disabled` のスライドや、それより後のスライドに書いても、何も言われずに `#tamachigo` のままになります（どのチェックでも落ちません）
+- `hashtag: #goconnectday` のように引用符なしで `#` を付けると YAML のコメントになり、何も言われずに `#tamachigo` のままになります（どのチェックでも落ちません）。`hashtag:`（値なし）や `hashtag: ~` も同じです
+- 表紙は `layout: Cover`（大文字始まり）で指定します。`cover` や `layout` の省略では seriph の表紙になり、表紙にハッシュタグも QR コードも出ません
+
+新しいタグでは、QR コードを `public/images/common/hashtag_qr_<タグを小文字にしたもの>.png` に作り、タグを `project-words.txt` に足しておきます（[cSpell](./ci.md#cspell) に引っかかることがあります）<br>
+QR コードが無いと [`check:overflow`](./checks.md#checkoverflow) で dist への 404（読み込めないもの）として報告されます。ファイル名を大文字で置くと、macOS の手元の `check:overflow` では気づけず、CI（Linux）と GitHub Pages で 404 になります<br>
+`pnpm run export` は何も言わずに QR コードの無い PDF を作るので、新しいタグを使うときは書き出す前に `check:overflow` で確かめてください
+
+```bash
+pnpm run qr -- 'https://x.com/hashtag/<タグ>?src=hashtag_click&f=live' common/hashtag_qr_<タグを小文字にしたもの>.png
+```
+
 ### ダークモード（colorSchema）
 
 OS/ブラウザのダークモードに引っ張られないよう `switch` が生成する `slides.md` に `colorSchema: light` を固定で入れています（`src` で読み込む `slides/*.md` 側に書いても効かないので注意）
@@ -66,7 +91,7 @@ OS/ブラウザのダークモードに引っ張られないよう `switch` が�
 | `AboutTamachiGo` | 「tamachi.goとは」の本文と地図（`note` で箇条書きを1つ足せる）                                |
 | `NfcTagInfo`     | NFC コイン・ステッカーの紹介                                                                  |
 | `WifiInfo`       | 会場の Wi-Fi の SSID とパスワード（`ssid`・`pass`。`compact` で1行の小さい表示）              |
-| `XHashtag`       | X のロゴと `#tamachigo`（`Cover` レイアウトが使う）                                           |
+| `XHashtag`       | X のロゴとハッシュタグ（`hashtag`。既定はデッキのハッシュタグ。`Cover` レイアウトが使う）     |
 
 ### QR コード
 
