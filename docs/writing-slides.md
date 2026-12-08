@@ -55,13 +55,13 @@ hashtag: goconnectday
 ---
 ```
 
-- 読むのは表示される最初のスライド（`hide`・`disabled` のスライドは数えない）の frontmatter だけです。それより後のスライドに書いても、何も言われずに `#tamachigo` のままになります
+- 読むのは表示される最初のスライド（`hide`・`disabled` のスライドは数えない）の frontmatter だけです。`hide`・`disabled` のスライドや、それより後のスライドに書いても、何も言われずに `#tamachigo` のままになります（どのチェックでも落ちません）
 - `hashtag: #goconnectday` のように引用符なしで `#` を付けると YAML のコメントになり、何も言われずに `#tamachigo` のままになります（どのチェックでも落ちません）。`hashtag:`（値なし）や `hashtag: ~` も同じです
 - 表紙は `layout: Cover`（大文字始まり）で指定します。`cover` や `layout` の省略では seriph の表紙になり、表紙にハッシュタグも QR コードも出ません
 
 新しいタグでは、QR コードを `public/images/common/hashtag_qr_<タグを小文字にしたもの>.png` に作り、タグを `project-words.txt` に足しておきます（[cSpell](./ci.md#cspell) に引っかかることがあります）<br>
-ファイル名を大文字で置くと、macOS の手元の `check:overflow` では気づけず、CI（Linux）と GitHub Pages で 404 になります<br>
-QR コードが無いと [`check:overflow`](./checks.md#checkoverflow) で dist への 404（読み込めないもの）として報告されます。`pnpm run export` は何も言わずに QR コードの無い PDF を作るので、新しいタグを使うときは書き出す前に `check:overflow` で確かめてください
+QR コードが無いと [`check:overflow`](./checks.md#checkoverflow) で dist への 404（読み込めないもの）として報告されます。ファイル名を大文字で置くと、macOS の手元の `check:overflow` では気づけず、CI（Linux）と GitHub Pages で 404 になります<br>
+`pnpm run export` は何も言わずに QR コードの無い PDF を作るので、新しいタグを使うときは書き出す前に `check:overflow` で確かめてください
 
 ```bash
 pnpm run qr -- 'https://x.com/hashtag/<タグ>?src=hashtag_click&f=live' common/hashtag_qr_<タグを小文字にしたもの>.png
