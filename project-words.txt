@@ -42,3 +42,6 @@ frontmatter
 worktrees
 goconnectday
 headmatter
+rymiyamoto
+kenchi
+printgocco
