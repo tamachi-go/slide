@@ -6,11 +6,29 @@ on:
       - main
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   cspell:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: streetsidesoftware/cspell-action@v9.3.0
         with:
-          config: ./cspell.config.yaml
+          persist-credentials: false
+
+      # lefthook と同じ cspell（pnpm-lock.yaml で固定した版）でリポジトリ全体を見る
+      # Node.js は mise が .node-version から入れる。pnpm は mise.toml に置かず package.json の packageManager で固定しているので別に入れる
+      - uses: jdx/mise-action@v5.4.0
+        with:
+          version: 2026.11.15
+
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          cache: true
+
+      # playwright-chromium の postinstall（ブラウザのダウンロード）は cspell に要らない。ここで入れておくと mise の deps タスクは飛ばされる
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - run: mise run spell
