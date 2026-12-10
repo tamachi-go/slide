@@ -95,5 +95,5 @@ cSpellの辞書に登録する単語は、[project-words.txt](../project-words.t
 手で確かめるときは Gitフックと同じコマンドを使います
 
 ```bash
-mise exec -- npx --yes cspell@10.4.0 --config ./cspell.config.yaml --no-must-find-files <ファイル>
+mise exec -- npx --yes cspell@10.5.2 --config ./cspell.config.yaml --no-must-find-files <ファイル>
 ```
