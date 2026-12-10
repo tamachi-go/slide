@@ -9,7 +9,8 @@ workflows:
         - 'pnpm/action-setup@v6.1.1'
     '.github/workflows/cspell.yml':
         - 'actions/checkout@v7.0.1'
-        - 'streetsidesoftware/cspell-action@v9.3.0'
+        - 'jdx/mise-action@v5.4.0'
+        - 'pnpm/action-setup@v6.1.1'
     '.github/workflows/deploy-pages.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/configure-pages@v6.0.0'
@@ -70,16 +71,16 @@ dependencies:
         repo_id: 496012378
         uses:
             - 'actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f'
+    'jdx/mise-action@v5.4.0':
+        ref: 'v5.4.0'
+        commit: 'sha1-3277a0f272901982804abc53abd93520db809be4'
+        owner_id: 216188
+        repo_id: 738284564
     'pnpm/action-setup@v6.1.1':
         ref: 'v6.1.1'
         commit: 'sha1-73e46992e05b19abd31f2f3c20e0e7370d762115'
         owner_id: 21320719
         repo_id: 262289747
-    'streetsidesoftware/cspell-action@v9.3.0':
-        ref: 'v9.3.0'
-        commit: 'sha1-6775881c37fa4d293f36b318316d59d03c839b39'
-        owner_id: 50543896
-        repo_id: 243818802
     'tj-actions/changed-files@v47.0.6':
         ref: 'v47.0.6'
         commit: 'sha1-9426d40962ed5378910ee2e21d5f8c6fcbf2dd96'
