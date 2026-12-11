@@ -15,7 +15,7 @@ PR と `main` への push で `.github/workflows/lint.yml`（チェック名 `li
 
 ## cspell
 
-PR と `main` への push で `.github/workflows/cspell.yml`（チェック名 `cspell`）が [cspell-action](https://github.com/streetsidesoftware/cspell-action) で `cspell.config.yaml` の設定どおりに、変更のあったファイルの誤字を確かめます（cspell-action の既定の `incremental_files_only`）<br>
+PR と `main` への push で `.github/workflows/cspell.yml`（チェック名 `cspell`）が Gitフックと同じ `mise run spell` で、`cspell.config.yaml` の設定どおりに追跡しているファイル全体の誤字を確かめます。cSpell の版と調べ方は [tamachi-go/.github](https://github.com/tamachi-go/.github#cspell-のワークフローテンプレート) の `tools/_cspell` にあり、`tools/spell.sh` が `mise.toml` の `SPELL_SHA` に固定したコミットのものを取ってきて使います。`SPELL_SHA` は Renovate が .github の `main` に合わせて上げ、CI が通れば自動でマージします。pnpm の依存は入れません<br>
 辞書に単語を足すときは [誤字対策](./development.md#誤字対策) を参照してください
 
 ## slide-check
@@ -34,7 +34,7 @@ PR では `.github/workflows/slide-check.yml` が [`check:overflow`・`check:vis
 
 ## deploy-pages（GitHub Pages への公開）
 
-`main` に push すると GitHub Actions（`.github/workflows/deploy-pages.yml`）が `pnpm run build:all` で `slides/` 配下の全イベントをビルドし、GitHub Pages にアーカイブとして公開します<br>
+`main` に push すると GitHub Actions（`.github/workflows/deploy-pages.yml`）が `pnpm run build:all` で `slides/` 配下の全イベントをビルドし、GitHub Pages にアーカイブとして公開します。公開するものに関係しない README・`docs/`・`mise.toml`・lint や cSpell の設定などだけの変更では作り直しません（`deploy-pages.yml` の `paths-ignore`。ただし `actions.lock` が変わる（action の更新）ときは走ります）<br>
 Actions タブから `Deploy to GitHub Pages` を手動実行（`workflow_dispatch`）しても公開できます
 
 - 一覧: `https://tamachi-go.github.io/slide/`
@@ -44,10 +44,11 @@ Actions タブから `Deploy to GitHub Pages` を手動実行（`workflow_dispat
 
 ## 依存関係の更新
 
-- [Renovate](https://docs.renovatebot.com)（設定は [`renovate.json`](../renovate.json)、共通設定は [tamachi-go/.github の renovate-config.json](https://github.com/tamachi-go/.github/blob/main/renovate-config.json)）: npm パッケージ・`package.json` の `packageManager`（pnpm）・`.node-version` の Node.js・`mise.toml` の lefthook を更新します。PR は月曜 0〜12 時台（JST）に作られ、状況は「Dependency Dashboard」issue で確認できます
+- [Renovate](https://docs.renovatebot.com)（設定は [`renovate.json`](../renovate.json)、共通設定は [tamachi-go/.github の renovate-config.json](https://github.com/tamachi-go/.github/blob/main/renovate-config.json)）: npm パッケージ・`package.json` の `packageManager`（pnpm）・`.node-version` の Node.js・`mise.toml` の lefthook・`jdx/mise-action` の `with: version`（mise 本体の版。Dependabot が上げないため）を更新します。PR は月曜 0〜12 時台（JST）に作られ、状況は「Dependency Dashboard」issue で確認できます
   - リリースから 7 日（npm パッケージのメジャーは pnpm も含めて 14 日）経つまで PR を作りません。`.node-version` の Node.js は 7 日待ち、LTS のバージョンにだけ上げます。脆弱性修正は待たずに作ります
   - Slidev（`@slidev/*`）はまとめて 1 PR、devDependencies のマイナー・パッチもまとめて 1 PR にします。`@types/node` のメジャー更新は Dependency Dashboard で承認したときだけ作ります
-- Dependabot（[`.github/dependabot.yml`](../.github/dependabot.yml)）: GitHub Actions のみ。action を上げる PR で `.github/workflows/actions.lock` も一緒に再生成するため
+- `mise.toml` の `SPELL_SHA`（cSpell を取ってくる tamachi-go/.github のコミット）の PR は、曜日を選ばずに作られ、チェックがすべて通れば Renovate が自動でマージします。人が見る対象ではありません。GitHub Pages は作り直しません
+- Dependabot（[`.github/dependabot.yml`](../.github/dependabot.yml)）: GitHub Actions の `uses:` のみ（`jdx/mise-action` の `with: version` は上げません）。action を上げる PR で `.github/workflows/actions.lock` も一緒に再生成するため
 
 手で依存や workflow を変えるときは、次を守ります
 

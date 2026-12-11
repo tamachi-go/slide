@@ -1,6 +1,23 @@
-# Node.js は CI（actions/setup-node の node-version-file）と同じ .node-version を読む（二重管理しない）
+# Node.js は .node-version を読む。CI も同じファイルを読む（actions/setup-node の node-version-file と、cspell の mise-action）ので二重管理しない
 [settings]
 idiomatic_version_file_enable_tools = ["node"]
 
 [tools]
 lefthook = "2.2.4"
+
+# pnpm の依存を使う pre-commit のフック（lefthook.yml の oxlint・vize・typecheck・oxfmt）が先に流す。lock などが変わったときだけ入れる
+# outputs を node_modules/.modules.yaml にしないのは、入れ直すものがないと pnpm が書き直さず、checkout で sources の時刻だけが変わると毎回 install が走るため
+[tasks.deps]
+hide = true
+run = "pnpm install --frozen-lockfile"
+sources = ["package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml"]
+outputs = ["node_modules/.pnpm-workspace-state-v1.json"]
+
+# cspell と調べ方は tamachi-go/.github の tools/_cspell にあり、tools/spell.sh が SPELL_SHA のコミットのものを取ってきて流す（mise は `mise run spell -- <files>` の引数を末尾に足して渡す）
+# SPELL_SHA は Renovate（tamachi-go/.github の renovate-config.json）が .github の main に合わせて上げ、CI が通れば自動でマージする
+# 取ってきた cspell の npm ci と cspell には .node-version の Node.js を使う。pnpm の依存は使わない
+# bash で呼ぶのは、実行権限がなくても動くようにするため
+[tasks.spell]
+description = "cspell でスペルチェックする（引数なしで追跡しているファイル全体、引数でファイルを指定）"
+run = "bash tools/spell.sh"
+env = { SPELL_SHA = "166cba3d3d52953849f800df1d1ebcefd35822bd" }

@@ -6,11 +6,24 @@ on:
       - main
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   cspell:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: streetsidesoftware/cspell-action@v9.2.0
         with:
-          config: ./cspell.config.yaml
+          persist-credentials: false
+
+      # lefthook と同じ cspell（mise.toml の SPELL_SHA で固定した tamachi-go/.github の tools/_cspell）でリポジトリ全体を見る
+      # Node.js は mise が .node-version から入れる。pnpm の依存は使わない
+      - uses: jdx/mise-action@v5.5.0
+        with:
+          version: 2026.11.15
+
+      # GH_TOKEN は tools/spell.sh が SPELL_SHA が tamachi-go/.github の main にあるコミットかを確かめるのにだけ使う
+      - run: mise run spell
+        env:
+          GH_TOKEN: ${{ github.token }}
