@@ -4,6 +4,24 @@ on:
   push:
     branches:
       - main
+    # 公開するもの（slides/ と、ビルドが読むファイル）に関係しない変更だけでは作り直さない（Renovate が自動でマージする SPELL_SHA の更新など）。ただし actions.lock が変わる（action の更新）ときは走る
+    # mise.toml はビルドが読まない（Node.js は .node-version、pnpm は package.json の packageManager）。slides/ の *.md は公開するものなので、*.md はまとめて外さない
+    paths-ignore:
+      - 'README.md'
+      - 'CLAUDE.md'
+      - 'docs/**'
+      - 'mise.toml'
+      - 'tools/spell.sh'
+      - 'lefthook.yml'
+      - 'cspell.config.yaml'
+      - 'project-words.txt'
+      - 'renovate.json'
+      - '.oxlintrc.json'
+      - '.oxfmtrc.json'
+      - '.vscode/**'
+      - '.github/dependabot.yml'
+      - '.github/workflows/cspell.yml'
+      - '.github/workflows/lint.yml'
   workflow_dispatch:
 
 permissions:
