@@ -9,7 +9,7 @@ workflows:
         - 'pnpm/action-setup@v6.1.1'
     '.github/workflows/cspell.yml':
         - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@v5.4.0'
+        - 'jdx/mise-action@v5.5.0'
     '.github/workflows/deploy-pages.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/configure-pages@v6.0.0'
@@ -70,9 +70,9 @@ dependencies:
         repo_id: 496012378
         uses:
             - 'actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f'
-    'jdx/mise-action@v5.4.0':
-        ref: 'v5.4.0'
-        commit: 'sha1-3277a0f272901982804abc53abd93520db809be4'
+    'jdx/mise-action@v5.5.0':
+        ref: 'v5.5.0'
+        commit: 'sha1-7e2b3c3d1450331892809a84e22e30e3f52c1e92'
         owner_id: 216188
         repo_id: 738284564
     'pnpm/action-setup@v6.1.1':
