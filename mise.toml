@@ -20,4 +20,4 @@ outputs = ["node_modules/.pnpm-workspace-state-v1.json"]
 [tasks.spell]
 description = "cspell でスペルチェックする（引数なしで追跡しているファイル全体、引数でファイルを指定）"
 run = "bash tools/spell.sh"
-env = { SPELL_SHA = "166cba3d3d52953849f800df1d1ebcefd35822bd" }
+env = { SPELL_SHA = "edb3bd2ef67425c9f9b054aa7da81bca6ddd7cdb" }
