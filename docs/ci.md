@@ -45,8 +45,10 @@ Actions タブから `Deploy to GitHub Pages` を手動実行（`workflow_dispat
 ## 依存関係の更新
 
 - [Renovate](https://docs.renovatebot.com)（設定は [`renovate.json`](../renovate.json)、共通設定は [tamachi-go/.github の renovate-config.json](https://github.com/tamachi-go/.github/blob/main/renovate-config.json)）: npm パッケージ・`package.json` の `packageManager`（pnpm）・`.node-version` の Node.js・`mise.toml` の lefthook・`jdx/mise-action` の `with: version`（mise 本体の版。Dependabot が上げないため）を更新します。PR は月曜 0〜12 時台（JST）に作られ、状況は「Dependency Dashboard」issue で確認できます
-  - リリースから 7 日（npm パッケージのメジャーは pnpm も含めて 14 日）経つまで PR を作りません。`.node-version` の Node.js は 7 日待ち、LTS のバージョンにだけ上げます。脆弱性修正は待たずに作ります
+  - リリースから 7 日（npm パッケージのメジャーは pnpm も含めて 14 日）経つまで PR を作りません。`.node-version` の Node.js は 10 日待ち（Renovate が公開日に使う `https://nodejs.org/dist/index.json` の `date` より配布が遅れることがあるため）、LTS のバージョンにだけ上げます。脆弱性修正は待たずに作ります
   - Slidev（`@slidev/*`）はまとめて 1 PR、devDependencies のマイナー・パッチもまとめて 1 PR にします。`@types/node` のメジャー更新は Dependency Dashboard で承認したときだけ作ります
+  - パッチの更新は、チェックがすべて通れば Renovate が自動でマージし、GitHub Pages も作り直されます。グループの PR は、入っている更新がすべてパッチのときだけ自動でマージします（devDependencies のグループにマイナーが 1 つでも混ざれば人が見ます）。脆弱性修正は自動でマージしません
+  - `visual` は見た目に差があっても落ちないので、自動でマージされるパッチの更新で見た目が変わっても止まりません。あとの PR の `visual` は新しい `main` と比べるので、その差は出ません。気になるときは、自動でマージされた PR の `visual` の warning と Artifact `slides-visual-diff` を見ます
 - `mise.toml` の `SPELL_SHA`（cSpell を取ってくる tamachi-go/.github のコミット）の PR は、曜日を選ばずに作られ、チェックがすべて通れば Renovate が自動でマージします。人が見る対象ではありません。GitHub Pages は作り直しません
 - Dependabot（[`.github/dependabot.yml`](../.github/dependabot.yml)）: GitHub Actions の `uses:` のみ（`jdx/mise-action` の `with: version` は上げません）。action を上げる PR で `.github/workflows/actions.lock` も一緒に再生成するため
 
@@ -58,7 +60,7 @@ Actions タブから `Deploy to GitHub Pages` を手動実行（`workflow_dispat
 - `permissions` は pnpm 12.11 以上が前提です（`package.json` の `packageManager` の版）。古い pnpm で版の自動切り替えを切って入れると、`playwright-chromium` のビルドが黙って飛ばされることがあります
 - 依存が同梱する agent skills（`.claude/skills` などにリンクされる指示書やスクリプト）は原則として承認しません。`pnpm install` の最後に「Packages awaiting approval」で skills が出たら、中身を読んで判断し、拒否するなら `permissions` のそのパッケージに `skills: false` を書きます。`pnpm approve '!<パッケージ名>'` では build など承認待ちでない権限まで拒否されることがあるので、build を許可している依存には使いません
 
-Renovate・Dependabot の PR を受けたら、次の順に見ます
+Renovate・Dependabot の PR のうち、自動でマージされずに残ったものは、次の順に見ます
 
 1. `build`・`lint` が通っているか（Slidev などが壊れていないか）
 2. `slide-check` の `overflow` が通り、`visual` に差がないか（依存の更新では本文は変わらないので、差がないのが普通です）
