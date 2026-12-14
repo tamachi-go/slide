@@ -23,7 +23,7 @@ PR と `main` への push で `.github/workflows/cspell.yml`（チェック名 `
 PR では `.github/workflows/slide-check.yml` が [`check:overflow`・`check:visual`](./checks.md) の両方を動かします（どちらもすべての PR。スタイル・コンポーネント・依存の更新でも見た目が変わるため）
 
 - チェック名 `overflow`: `pnpm run check:overflow` を実行し、はみ出しがあれば落ちます
-- チェック名 `visual`: `pnpm run check:visual -- HEAD^1` でマージ先の今の先端（PR のマージコミットの1つ目の親）と比べます。本文を変える PR では差が出るのが正しいので、差あり（終了コード 3）では落とさず、「見た目の差」の warning を出し、ジョブの Summary に一覧を出し、画像を Artifact `slides-visual-diff` に残します。それ以外の失敗では落ちます
+- チェック名 `visual`: `pnpm run check:visual -- HEAD^1` でマージ先の今の先端（PR のマージコミットの1つ目の親）と比べます。本文を変える PR では差が出るのが正しいので、差あり（終了コード 3）では落とさず、「見た目の差」の warning を出し、ジョブの Summary に一覧を出し、画像を Artifact `slides-visual-diff` に残します。ただし Renovate の PR（head のブランチが `renovate/` で始まる）は本文を変えず、パッチは自動でマージされるので、差ありでも落として自動でマージされないようにします（Summary と Artifact は同じく残ります）。それ以外の失敗では落ちます
 
 落ちた・差が出たときの見方は [はみ出し・見た目の確認](./checks.md#落ちた差が出たとき) を参照してください
 
@@ -45,10 +45,13 @@ Actions タブから `Deploy to GitHub Pages` を手動実行（`workflow_dispat
 ## 依存関係の更新
 
 - [Renovate](https://docs.renovatebot.com)（設定は [`renovate.json`](../renovate.json)、共通設定は [tamachi-go/.github の renovate-config.json](https://github.com/tamachi-go/.github/blob/main/renovate-config.json)）: npm パッケージ・`package.json` の `packageManager`（pnpm）・`.node-version` の Node.js・`mise.toml` の lefthook・`jdx/mise-action` の `with: version`（mise 本体の版。Dependabot が上げないため）を更新します。PR は月曜 0〜12 時台（JST）に作られ、状況は「Dependency Dashboard」issue で確認できます
-  - リリースから 7 日（npm パッケージのメジャーは pnpm も含めて 14 日）経つまで PR を作りません。`.node-version` の Node.js は 7 日待ち、LTS のバージョンにだけ上げます。脆弱性修正は待たずに作ります
+  - リリースから 7 日（npm パッケージのメジャーは pnpm も含めて 14 日）経つまで PR を作りません。`.node-version` の Node.js は 10 日待ち（Renovate が公開日に使う `https://nodejs.org/dist/index.json` の `date` より配布が遅れることがあるため）、LTS のバージョンにだけ上げます。脆弱性修正は待たずに作ります
   - Slidev（`@slidev/*`）はまとめて 1 PR、devDependencies のマイナー・パッチもまとめて 1 PR にします。`@types/node` のメジャー更新は Dependency Dashboard で承認したときだけ作ります
+  - パッチの更新は、チェックがすべて通れば Renovate が自動でマージします。npm パッケージ・pnpm・`.node-version` の更新では GitHub Pages も作り直され、`mise.toml` の lefthook と `cspell.yml` の mise 本体の更新では作り直しません（`deploy-pages.yml` の `paths-ignore`）。グループの PR は、入っている更新がすべてパッチのときだけ自動でマージします（devDependencies のグループにマイナーが 1 つでも混ざれば人が見ます）。脆弱性修正は自動でマージしません
+  - Renovate の PR では `visual` が見た目の差で落ちるので、見た目が変わるパッチの更新は自動でマージされずに残ります。下の順に見て、問題がなければ手でマージします<br>
+    ただし `playwright-chromium` と Node.js の更新は、比較元と今の両方を同じ版で撮る・ビルドする（今の作業ツリーの playwright と、CI で入れた Node.js を使う。[`check:visual`](./checks.md#checkvisual)）ので、`visual` に差が出ず、見た目が変わっても止まりません
 - `mise.toml` の `SPELL_SHA`（cSpell を取ってくる tamachi-go/.github のコミット）の PR は、曜日を選ばずに作られ、チェックがすべて通れば Renovate が自動でマージします。人が見る対象ではありません。GitHub Pages は作り直しません
-- Dependabot（[`.github/dependabot.yml`](../.github/dependabot.yml)）: GitHub Actions の `uses:` のみ（`jdx/mise-action` の `with: version` は上げません）。action を上げる PR で `.github/workflows/actions.lock` も一緒に再生成するため
+- Dependabot（[`.github/dependabot.yml`](../.github/dependabot.yml)）: GitHub Actions の `uses:` のみ（`jdx/mise-action` の `with: version` は上げません）。action を上げる PR で `.github/workflows/actions.lock` も一緒に再生成するため。Dependabot の PR は自動でマージしないので、すべて人が見ます
 
 手で依存や workflow を変えるときは、次を守ります
 
@@ -58,8 +61,8 @@ Actions タブから `Deploy to GitHub Pages` を手動実行（`workflow_dispat
 - `permissions` は pnpm 12.11 以上が前提です（`package.json` の `packageManager` の版）。古い pnpm で版の自動切り替えを切って入れると、`playwright-chromium` のビルドが黙って飛ばされることがあります
 - 依存が同梱する agent skills（`.claude/skills` などにリンクされる指示書やスクリプト）は原則として承認しません。`pnpm install` の最後に「Packages awaiting approval」で skills が出たら、中身を読んで判断し、拒否するなら `permissions` のそのパッケージに `skills: false` を書きます。`pnpm approve '!<パッケージ名>'` では build など承認待ちでない権限まで拒否されることがあるので、build を許可している依存には使いません
 
-Renovate・Dependabot の PR を受けたら、次の順に見ます
+Dependabot の PR と、Renovate の PR のうち自動でマージされずに残ったもの（本文の `**Automerge**:` の行が `Disabled` で始まるものと、`Enabled.` なのにチェックがすべて通ってから 6 時間ほど過ぎても開いているもの）は、次の順に見ます
 
 1. `build`・`lint` が通っているか（Slidev などが壊れていないか）
-2. `slide-check` の `overflow` が通り、`visual` に差がないか（依存の更新では本文は変わらないので、差がないのが普通です）
+2. `slide-check` の `overflow` が通り、`visual` に差がないか（依存の更新では本文は変わらないので、差がないのが普通です。Renovate の PR では差があると `visual` が落ちます）
 3. 差があれば Artifact `slides-visual-diff` の画像で、どのスライドがどう変わったかを確かめる
