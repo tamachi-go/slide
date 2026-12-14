@@ -15,7 +15,7 @@
 
 - `pnpm run export -- <名前>` の引数は出力ファイル名にだけ使い、今の `slides.md` を書き出す。`build:all`・`check:*` の後の `slides.md` は最後のデッキを指すので、必ず先に `pnpm run switch -- <名前>` する（[PDF への書き出し](docs/writing-slides.md#pdf-への書き出し)）
 - `build:all`・`check:overflow`・`check:visual` は `slides.md` と `dist/` を書き換える。`pnpm run dev` 中なら開いているデッキが切り替わる
-- `check:visual` の差あり（終了コード 3）はエラーではないが、手元では `output/visual/`、CI では Summary と Artifact `slides-visual-diff` で意図した差か必ず確かめる。CI の `visual` も 3 では落ちず warning だけ出る。ほかの終了コードと見方は [落ちた・差が出たとき](docs/checks.md#落ちた差が出たとき)
+- `check:visual` の差あり（終了コード 3）はエラーではないが、手元では `output/visual/`、CI では Summary と Artifact `slides-visual-diff` で意図した差か必ず確かめる。CI の `visual` も 3 では落ちず warning だけ出る（Renovate の PR（head が `renovate/` で始まる）だけは落ちて、自動でマージされない）。ほかの終了コードと見方は [落ちた・差が出たとき](docs/checks.md#落ちた差が出たとき)
 
 ## 構成
 
@@ -40,7 +40,7 @@
 各ワークフローと依存更新の分担は [CI](docs/ci.md)。
 
 - GitHub Actions は Dependabot、それ以外（npm・pnpm・Node.js・lefthook）は Renovate が更新する。例外として `jdx/mise-action` の `with: version`（mise 本体の版）は Dependabot が上げないので Renovate が上げる（`uses:` の版は Dependabot）
-- Renovate のパッチの更新は、チェックがすべて通れば自動でマージされる（脆弱性修正と、マイナー以上が混ざったグループは除く）。`visual` の見た目の差では止まらない（[docs/ci.md](docs/ci.md#依存関係の更新)）
+- Renovate のパッチの更新は、チェックがすべて通れば自動でマージされる（脆弱性修正と、マイナー以上が混ざったグループは除く）。見た目の差があると `visual` が落ちて止まる（[docs/ci.md](docs/ci.md#依存関係の更新)）
 - `mise.toml` の `SPELL_SHA` の Renovate の PR は曜日を選ばずに作られ、チェックが通れば自動でマージされる。人が見る対象ではない（GitHub Pages も作り直さない）
 - workflow の `uses:` を変えたら `gh actions-lock` で `actions.lock` を作り直して一緒にコミットする。`minimumReleaseAge`・`permissions`（ビルドと agent skills の承認）の扱いも含め [依存関係の更新](docs/ci.md#依存関係の更新)
 - `pnpm install` の最後に「Run "pnpm approve"」と出ても、`pnpm approve --all` などで承認しない。Claude は agent skills を承認しない（承認するかはユーザーが中身を読んで決める。[依存関係の更新](docs/ci.md#依存関係の更新)）
