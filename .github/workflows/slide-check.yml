@@ -54,7 +54,7 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       # 本文を変える PR では差が出るのが正しいので、差あり（終了コード 3）は落とさず Artifact と summary に残す。
-      # ただし Renovate の PR（head が renovate/ で始まる）は本文を変えず、patch は自動でマージされるので、差ありでも落として止める。
+      # ただし Renovate の PR（head が renovate/ で始まる）は本文を変えず、パッチは自動でマージされるので、差ありでも落として止める。
       # それ以外の 0 でない終了コード（比べられなかった・Node ごと落ちた）は落とす
       - name: Compare with the base branch
         env:
