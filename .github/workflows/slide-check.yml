@@ -54,13 +54,20 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       # 本文を変える PR では差が出るのが正しいので、差あり（終了コード 3）は落とさず Artifact と summary に残す。
+      # ただし Renovate の PR（head が renovate/ で始まる）は本文を変えず、パッチは自動でマージされるので、差ありでも落として止める。
       # それ以外の 0 でない終了コード（比べられなかった・Node ごと落ちた）は落とす
       - name: Compare with the base branch
+        env:
+          HEAD_REF: ${{ github.head_ref }}
         run: |
           set +e
           pnpm run check:visual -- HEAD^1
           code=$?
           if [ "$code" -eq 3 ]; then
+            if [[ $HEAD_REF == renovate/* ]]; then
+              echo "::error title=見た目の差::依存の更新でマージ先と見た目の差が出ました。Summary と Artifact slides-visual-diff を確認し、問題がなければ手でマージしてください"
+              exit 3
+            fi
             echo "::warning title=見た目の差::マージ先と見た目の差があります。Summary と Artifact slides-visual-diff を確認してください"
             exit 0
           fi
