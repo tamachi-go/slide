@@ -49,7 +49,10 @@
 ## 進め方
 
 - スライド・コード・CI の決まりは docs/ に書く。Claude の進め方と、docs から読み取りにくい落とし穴はここに書く
-- PR は小さく分ける。ブランチ名は `type/kebab-case`（例: `docs/split-readme`、`chore/slide-visual-check`）
+- PR は小さく分ける。ブランチ名は `type/snake_case`（例: `feat/go_connect_day_20261212`、`ci/cspell_timeout`）
+  - `type` は `feat`・`fix`・`docs`・`test`・`refactor`・`chore`・`ci` のどれか（PR タイトルの `type` も同じ一覧）
+  - `type/` の後ろは英字と数字の単語を `_` でつなぐ。英字と数字以外の記号（`.`・`-`・`/` など）は `_` にし、大文字は小文字にする。英字と数字が混ざった単語（`ds18b20` など）は 1 語のままでよい（例: `chore/cspell_action_v9_3_0`）
+  - 依存を更新するボット（Renovate・Dependabot）が作るブランチは対象外。`visual` は `renovate/` で始まるブランチを特別に扱うので、Renovate 以外は `renovate/` で始まるブランチを作らない（[slide-check](docs/ci.md#slide-check)）
 - squash merge のみ。PR タイトルがそのままコミットになるので `type: 日本語の要約` にする（例: `chore: vize（TypeScript 7）で型チェックを導入する`）
 - PR 本文は日本語で「## 概要」「## 補足」の見出しで書く
 - 作業は git worktree（`~/tamachi-go/slide-worktrees/<branch>`）で行い、メインのチェックアウトは `main` のままにしておく
