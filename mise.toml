@@ -3,7 +3,7 @@
 idiomatic_version_file_enable_tools = ["node"]
 
 [tools]
-lefthook = "2.3.1"
+lefthook = "2.3.3"
 
 # pnpm の依存を使う pre-commit のフック（lefthook.yml の oxlint・vize・typecheck・oxfmt）が先に流す。lock などが変わったときだけ入れる
 # outputs を node_modules/.modules.yaml にしないのは、入れ直すものがないと pnpm が書き直さず、checkout で sources の時刻だけが変わると毎回 install が走るため
