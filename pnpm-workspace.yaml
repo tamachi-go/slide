@@ -14,3 +14,9 @@ permissions:
     skills: false
   playwright-chromium:
     build: true
+
+# pptxgenjs 4.0.1 limits `image-size` to ^1.2.1, but the vulnerability fixes are
+# only in 2.0.3. The published files of pptxgenjs never load it, so the major
+# bump is safe. Remove this when pptxgenjs allows >=2.0.3 or drops it.
+overrides:
+  'pptxgenjs@4.0.1>image-size': 2.0.3
