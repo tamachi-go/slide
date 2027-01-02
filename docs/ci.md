@@ -72,13 +72,14 @@ Actions タブから `Deploy to GitHub Pages` を手動実行（`workflow_dispat
 - `permissions` は pnpm 12.11 以上が前提です（`package.json` の `packageManager` のバージョン）。古い pnpm でバージョンの自動切り替えを切って入れると、`playwright-chromium` のビルドが黙って飛ばされることがあります
 - 依存が同梱する agent skills（`.claude/skills` などにリンクされる指示書やスクリプト）は原則として承認しません。`pnpm install` の最後に「Packages awaiting approval」で skills が出たら、中身を読んで判断し、拒否するなら `permissions` のそのパッケージに `skills: false` を書きます。`pnpm approve '!<パッケージ名>'` では build など承認待ちでない権限まで拒否されることがあるので、build を許可している依存には使いません
 
-Renovate の PR のうち、次のどちらかに当たるものは、自動でマージされずに残ったものです
+Renovate の PR のうち、次のどれかに当たるものは、自動でマージされずに残ったものです
 
 - 本文の `**Automerge**:` の行が `Disabled` で始まるもの
 - 本文の `**Automerge**:` の行が `Enabled.` なのに、チェックがすべて通ってから 6 時間ほど過ぎても開いているもの
+- 本文の `**Automerge**:` の行が `Enabled.` で、落ちたチェックがあるもの（見た目の差で `visual` が落ちたパッチの更新など）
 
 Dependabot の PR と、自動でマージされずに残った Renovate の PR は、次の順に見ます
 
 1. `build`・`lint` が通っているか（Slidev などが壊れていないか）
 2. `slide-check` の `overflow` が通り、`visual` に差がないか（依存の更新では本文は変わらないので、差がないのが普通です。Renovate の PR では差があると `visual` が落ちます）
-3. 差があれば Artifact `slides-visual-diff` の画像で、どのスライドがどう変わったかを確かめる
+3. 差があれば Artifact `slides-visual-diff` の画像で、どのスライドがどう変わったかを確かめる。Renovate の PR は、変化に問題がなく、落ちた理由が `visual` の見た目の差だけなら、手でマージする
