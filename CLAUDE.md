@@ -34,6 +34,7 @@
 - svg の文字の大きさは属性でなく `style` で書く（[svg の文字の大きさ](docs/writing-slides.md#svg-の文字の大きさ)）
 - `colorSchema: light` は `slides/*.md` に書いても効かない（[ダークモード](docs/writing-slides.md#ダークモードcolorschema)）
 - 新しい固有名詞・技術用語で cspell に引っかかったら `project-words.txt` に追加する
+- `.md` を変えたら、言い換えと文の長さを `mise run prose` で検査する（[日本語の検査](docs/development.md#日本語の検査)）
 
 ## 依存更新と CI
 
@@ -41,10 +42,10 @@
 
 - GitHub Actions は Dependabot、それ以外（npm・pnpm・Node.js・lefthook）は Renovate が更新する。例外として `jdx/mise-action` の `with: version`（mise 本体の版）は Dependabot が上げないので Renovate が上げる（`uses:` の版は Dependabot）。Dependabot の PR は自動でマージしないので人が見る
 - Renovate のパッチの更新は、チェックがすべて通れば自動でマージされる（脆弱性修正と、マイナー以上が混ざったグループは除く）。見た目の差があると `visual` が落ちて止まる（`playwright-chromium`・Node.js の更新は比較の両側が同じ版なので差が出ず止まらない。[docs/ci.md](docs/ci.md#依存関係の更新)）
-- `mise.toml` の `SPELL_SHA` の Renovate の PR は曜日を選ばずに作られ、チェックが通れば自動でマージされる。人が見る対象ではない（GitHub Pages も作り直さない）
+- `mise.toml` の `SPELL_SHA`・`PROSE_SHA` の Renovate の PR は曜日を選ばずに作られ、チェックが通れば自動でマージされる。人が見る対象ではない（GitHub Pages も作り直さない）
 - workflow の `uses:` を変えたら `gh actions-lock` で `actions.lock` を作り直して一緒にコミットする。`minimumReleaseAge`・`permissions`（ビルドと agent skills の承認）の扱いも含め [依存関係の更新](docs/ci.md#依存関係の更新)
 - `pnpm install` の最後に「Run "pnpm approve"」と出ても、`pnpm approve --all` などで承認しない。Claude は agent skills を承認しない（承認するかはユーザーが中身を読んで決める。[依存関係の更新](docs/ci.md#依存関係の更新)）
-- PR の CI は `build`・`lint`・`cspell`・`overflow`・`visual`、`slides/` を変えたときは `export`（PDF）
+- PR の CI は `build`・`lint`・`cspell`・`prose`・`overflow`・`visual`、`slides/` を変えたときは `export`（PDF）
 
 ## 進め方
 

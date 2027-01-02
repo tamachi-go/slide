@@ -18,6 +18,12 @@ PR と `main` への push で `.github/workflows/lint.yml`（チェック名 `li
 PR と `main` への push で `.github/workflows/cspell.yml`（チェック名 `cspell`）が Gitフックと同じ `mise run spell` で、`cspell.config.yaml` の設定どおりに追跡しているファイル全体の誤字を確かめます。cSpell の版と調べ方は [tamachi-go/.github](https://github.com/tamachi-go/.github#cspell-のワークフローテンプレート) の `tools/_cspell` にあり、`tools/spell.sh` が `mise.toml` の `SPELL_SHA` に固定したコミットのものを取ってきて使います。`SPELL_SHA` は Renovate が .github の `main` に合わせて上げ、CI が通れば自動でマージします。pnpm の依存は入れません<br>
 辞書に単語を足すときは [誤字対策](./development.md#誤字対策) を参照してください
 
+## prose
+
+PR で `.github/workflows/prose.yml`（チェック名 `prose`）が `mise run prose` を実行し、変更した Markdown の行を textlint で検査します<br>
+Markdown と検査の仕組みが変わっていなければ、検査せずに成功で終わります<br>
+指摘の見方は [日本語の検査](./development.md#日本語の検査) を参照してください
+
 ## slide-check
 
 PR では `.github/workflows/slide-check.yml` が [`check:overflow`・`check:visual`](./checks.md) の両方を動かします（どちらもすべての PR。スタイル・コンポーネント・依存の更新でも見た目が変わるため）
@@ -47,10 +53,10 @@ Actions タブから `Deploy to GitHub Pages` を手動実行（`workflow_dispat
 - [Renovate](https://docs.renovatebot.com)（設定は [`renovate.json`](../renovate.json)、共通設定は [tamachi-go/.github の renovate-config.json](https://github.com/tamachi-go/.github/blob/main/renovate-config.json)）: npm パッケージ・`package.json` の `packageManager`（pnpm）・`.node-version` の Node.js・`mise.toml` の lefthook・`jdx/mise-action` の `with: version`（mise 本体の版。Dependabot が上げないため）を更新します。PR は月曜 0〜12 時台（JST）に作られ、状況は「Dependency Dashboard」issue で確認できます
   - リリースから 7 日（npm パッケージのメジャーは pnpm も含めて 14 日）経つまで PR を作りません。`.node-version` の Node.js は 10 日待ち（Renovate が公開日に使う `https://nodejs.org/dist/index.json` の `date` より配布が遅れることがあるため）、LTS のバージョンにだけ上げます。脆弱性修正は待たずに作ります
   - Slidev（`@slidev/*`）はまとめて 1 PR、devDependencies のマイナー・パッチもまとめて 1 PR にします。`@types/node` のメジャー更新は Dependency Dashboard で承認したときだけ作ります
-  - パッチの更新は、チェックがすべて通れば Renovate が自動でマージします。npm パッケージ・pnpm・`.node-version` の更新では GitHub Pages も作り直され、`mise.toml` の lefthook と `cspell.yml` の mise 本体の更新では作り直しません（`deploy-pages.yml` の `paths-ignore`）。グループの PR は、入っている更新がすべてパッチのときだけ自動でマージします（devDependencies のグループにマイナーが 1 つでも混ざれば人が見ます）。脆弱性修正は自動でマージしません
+  - パッチの更新は、チェックがすべて通れば Renovate が自動でマージします。npm パッケージ・pnpm・`.node-version` の更新では GitHub Pages も作り直され、`mise.toml` の lefthook と `cspell.yml`・`prose.yml` の mise 本体の更新では作り直しません（`deploy-pages.yml` の `paths-ignore`）。グループの PR は、入っている更新がすべてパッチのときだけ自動でマージします（devDependencies のグループにマイナーが 1 つでも混ざれば人が見ます）。脆弱性修正は自動でマージしません
   - Renovate の PR では `visual` が見た目の差で落ちるので、見た目が変わるパッチの更新は自動でマージされずに残ります。下の順に見て、問題がなければ手でマージします<br>
     ただし `playwright-chromium` と Node.js の更新は、比較元と今の両方を同じ版で撮る・ビルドする（今の作業ツリーの playwright と、CI で入れた Node.js を使う。[`check:visual`](./checks.md#checkvisual)）ので、`visual` に差が出ず、見た目が変わっても止まりません
-- `mise.toml` の `SPELL_SHA`（cSpell を取ってくる tamachi-go/.github のコミット）の PR は、曜日を選ばずに作られ、チェックがすべて通れば Renovate が自動でマージします。人が見る対象ではありません。GitHub Pages は作り直しません
+- `mise.toml` の `SPELL_SHA` と `PROSE_SHA` は、cSpell と textlint を取ってくる tamachi-go/.github のコミットです。更新の PR は曜日を選ばずに作られ、チェックがすべて通れば Renovate が自動でマージします。人が見る対象ではありません。GitHub Pages は作り直しません
 - Dependabot（[`.github/dependabot.yml`](../.github/dependabot.yml)）: GitHub Actions の `uses:` のみ（`jdx/mise-action` の `with: version` は上げません）。action を上げる PR で `.github/workflows/actions.lock` も一緒に再生成するため。Dependabot の PR は自動でマージしないので、すべて人が見ます
 
 手で依存や workflow を変えるときは、次を守ります
