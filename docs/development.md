@@ -13,7 +13,7 @@ npm install -g pnpm
 pnpm -v
 ```
 
-ほかに [mise](https://mise.jdx.dev) が要ります。clone 後に流すコマンドの並びは [README のはじめかた](../README.md#はじめかた) にあります
+ほかに [mise](https://mise.jdx.dev) が要ります。clone 後に実行するコマンドの並びは [README のはじめかた](../README.md#はじめかた) にあります
 
 ## Gitフック（誤字チェック・lint・整形・型チェック）
 
@@ -27,9 +27,9 @@ pnpm -v
 
 lefthook のバージョンは [mise](https://mise.jdx.dev) で `mise.toml` に固定しています。Node.js は mise も CI と同じ `.node-version` を読みます。Docker は不要です
 
-clone 後に一度だけ、`mise install` で lefthook と Node.js（`.node-version` の版）を入れ、`mise exec -- lefthook install` で Gitフックを設定します（[README のはじめかた](../README.md#はじめかた)）
+clone 後に一度だけ、`mise install` で lefthook と Node.js（`.node-version` のバージョン）を入れ、`mise exec -- lefthook install` で Gitフックを設定します（[README のはじめかた](../README.md#はじめかた)）
 
-cSpell は `mise run spell` で動き、pnpm の依存は使いません（[誤字対策](#誤字対策)）。pnpm の依存を使うフック（oxlint・vize・型チェック・oxfmt）は先に `mise run deps` を流すので、依存が変わった後（新しい clone・worktree、Renovate の更新を取り込んだ後など）で、ファイルを足す・変える最初のコミットでは pre-commit の中で `pnpm install --frozen-lockfile` が走ります。`playwright-chromium` のブラウザ（数百 MB）はユーザーのキャッシュ（macOS では `~/Library/Caches/ms-playwright`）に置かれ clone・worktree をまたいで共有されるので、ダウンロードするのはそのマシンで初めて入れるときと、`playwright-chromium` の更新でブラウザの版が変わったときだけです。そのときにオフラインやダウンロードの失敗があると `[deps] ERROR` でコミットが止まり、`node_modules` を消しても直らないので、つながる所で `pnpm install` してからコミットし直してください。`PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 pnpm install` ならブラウザなしで入りますが、`check:*`・`export` の前に `pnpm exec playwright install chromium` で入れる必要があります<br>
+cSpell は `mise run spell` で動き、pnpm の依存は使いません（[誤字対策](#誤字対策)）。pnpm の依存を使うフック（oxlint・vize・型チェック・oxfmt）は先に `mise run deps` を実行します。そのため、依存が変わった後で、ファイルを足す・変える最初のコミットでは pre-commit の中で `pnpm install --frozen-lockfile` が走ります。依存が変わった後とは、新しい clone・worktree や、Renovate の更新を取り込んだ後などです。`playwright-chromium` のブラウザ（数百 MB）はユーザーのキャッシュに置かれ、clone・worktree をまたいで共有されます。置き場所は macOS では `~/Library/Caches/ms-playwright` です。ダウンロードするのは、そのマシンで初めて入れるときと、`playwright-chromium` の更新でブラウザのバージョンが変わったときだけです。そのときにオフラインやダウンロードの失敗があると `[deps] ERROR` でコミットが止まり、`node_modules` を消しても直らないので、つながる所で `pnpm install` してからコミットし直してください。`PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 pnpm install` ならブラウザなしで入りますが、`check:*`・`export` の前に `pnpm exec playwright install chromium` で入れる必要があります<br>
 作業ツリーの `package.json` に依存を足して `pnpm-lock.yaml` を合わせていないと、関係のないファイルのコミットも `ERR_PNPM_OUTDATED_LOCKFILE` で止まります。先に `pnpm install` で lock を更新してください
 
 ## 依存関係のインストール
@@ -61,11 +61,11 @@ oxlint・vize ともに `--max-warnings 0` で、警告が1件でもあれば落
 
 型チェックで見るのは tsconfig の `include` にあるパスと、そこから import されるファイルです（`setup/` や `*.config.ts` を足すときは tsconfig も直してください）。次のものは見ません
 
-- Slidev が自動で読み込むコンポーネントに渡す props（型・必須の渡し忘れ）と、存在しないコンポーネント名（Slidev は型定義を出力しないため。明示的に import すれば props も見られます）
+- Slidev が自動で読み込むコンポーネントに渡す props（型・必須の渡し忘れ）と、存在しないコンポーネント名。Slidev は型定義を出力しないためです。明示的に import すれば props も見られます
 - `<style>` の `v-bind`
 - `lang="ts"` のない `<script>`
 
-`scripts/` は Node が型を取り除いて `node scripts/x.ts` のまま動かすので、import に `.ts` を付け、実行時のコードを生む構文（enum・namespace・コンストラクタの引数プロパティ）は使いません（`scripts/tsconfig.json` の `allowImportingTsExtensions`・`erasableSyntaxOnly`）
+`scripts/` は Node が型を取り除いて `node scripts/x.ts` のまま動かします。そのため、import に `.ts` を付け、実行時のコードを生む構文（enum・namespace・コンストラクタの引数プロパティ）は使いません。対応する設定は `scripts/tsconfig.json` の `allowImportingTsExtensions`・`erasableSyntaxOnly` です
 
 ## 配色
 
@@ -96,15 +96,15 @@ PR では CI の [`build`](./ci.md#build) が `pnpm run build:all` を実行し�
 
 cSpellの辞書に登録する単語は、[project-words.txt](../project-words.txt) に追加してください
 
-手で確かめるときは Gitフック・CI と同じ `mise run spell` をリポジトリ直下で使います。cSpell の版と調べ方は [tamachi-go/.github](https://github.com/tamachi-go/.github#cspell-のワークフローテンプレート) の `tools/_cspell` にあり、`tools/spell.sh` が `mise.toml` の `SPELL_SHA` に固定したコミットのものを取ってきて使います
+手で確かめるときは Gitフック・CI と同じ `mise run spell` をリポジトリ直下で使います。cSpell のバージョンと調べ方は [tamachi-go/.github](https://github.com/tamachi-go/.github#cspell-のワークフローテンプレート) の `tools/_cspell` にあり、`tools/spell.sh` が `mise.toml` の `SPELL_SHA` に固定したコミットのものを取ってきて使います
 
 ```bash
 mise run spell              # 追跡しているファイル全体
 mise run spell -- <ファイル>  # ファイルを指定（リポジトリ直下からのパス）
 ```
 
-引数なしのときは `git ls-files` の一覧（追跡しているファイル）だけを見ます。中身は作業ツリーから読むので、コミットしていない変更があると CI と結果が変わります。まだ `git add` していない新しいファイルは見ないので、ファイルを指定するか `git add` してから流してください<br>
-`mise run spell` は初回と `SPELL_SHA` が変わったときだけ、cSpell を取ってきてキャッシュ（`${XDG_CACHE_HOME:-$HOME/.cache}/tamachi-go/cspell`）に入れます（一度取った版はオフラインでも動きます）。途中で壊れて毎回失敗するときは、このディレクトリを消して流し直してください。ファイルの選び方とその理由は tamachi-go/.github の [`tools/_cspell/spell.sh`](https://github.com/tamachi-go/.github/blob/main/tools/_cspell/spell.sh) のコメントにあります
+引数なしのときは `git ls-files` の一覧（追跡しているファイル）だけを見ます。中身は作業ツリーから読むので、コミットしていない変更があると CI と結果が変わります。まだ `git add` していない新しいファイルは見ないので、ファイルを指定するか `git add` してから実行してください<br>
+`mise run spell` は初回と `SPELL_SHA` が変わったときだけ、cSpell を取ってきてキャッシュ（`${XDG_CACHE_HOME:-$HOME/.cache}/tamachi-go/cspell`）に入れます（一度取ったバージョンはオフラインでも動きます）。途中で壊れて毎回失敗するときは、このディレクトリを消して実行し直してください。ファイルの選び方とその理由は tamachi-go/.github の [`tools/_cspell/spell.sh`](https://github.com/tamachi-go/.github/blob/main/tools/_cspell/spell.sh) のコメントにあります
 
 ## 日本語の検査
 
