@@ -12,6 +12,7 @@ on:
       - 'docs/**'
       - 'mise.toml'
       - 'tools/spell.sh'
+      - 'tools/prose.sh'
       - 'lefthook.yml'
       - 'cspell.config.yaml'
       - 'project-words.txt'
@@ -22,6 +23,7 @@ on:
       - '.github/dependabot.yml'
       - '.github/workflows/cspell.yml'
       - '.github/workflows/lint.yml'
+      - '.github/workflows/prose.yml'
   workflow_dispatch:
 
 permissions:

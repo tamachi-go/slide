@@ -27,7 +27,7 @@ pnpm run dev                   # http://localhost:3030 で確認
 | ドキュメント                               | 内容                                                                                                |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
 | [スライドの書き方](docs/writing-slides.md) | スライドの作成・切り替え、起動、レイアウト、コンポーネント・画像と alt、QR コード、PDF への書き出し |
-| [開発の手引き](docs/development.md)        | 事前準備、Gitフック、lint・整形・型チェック、配色、assetUrl、ビルド、誤字対策                       |
+| [開発の手引き](docs/development.md)        | 事前準備、Gitフック、lint・整形・型チェック、配色、assetUrl、ビルド、誤字対策、日本語の検査         |
 | [はみ出し・見た目の確認](docs/checks.md)   | `check:overflow`・`check:visual` の使い方、落ちた・差が出たときの見方、見ないもの・見逃すもの       |
 | [CI](docs/ci.md)                           | GitHub Actions の各ワークフロー、GitHub Pages での公開、PDF の Artifact、依存関係の更新             |
 

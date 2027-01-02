@@ -17,9 +17,10 @@ pnpm -v
 
 ## Gitフック（誤字チェック・lint・整形・型チェック）
 
-コミット時に [lefthook](https://github.com/evilmartians/lefthook) でステージしたファイルに以下をかけます（CI の [`cspell`](./ci.md#cspell)・[`lint`](./ci.md#lint) チェックと同じ内容）
+コミット時に [lefthook](https://github.com/evilmartians/lefthook) でステージしたファイルに以下をかけます（CI の [`cspell`](./ci.md#cspell)・[`prose`](./ci.md#prose)・[`lint`](./ci.md#lint) チェックと同じ内容）
 
 - cSpell（誤字チェック）
+- textlint（日本語の言い換えと文の長さ。`.md` のステージした行だけを見ます）
 - oxlint・vize（lint。エラーか警告があるとコミットを止めます）
 - vize（型チェック。`.ts`・`.vue`・`tsconfig.json` をステージしたときだけ全体を見ます）
 - oxfmt（整形。整形した結果をそのままステージし直します）
@@ -104,3 +105,10 @@ mise run spell -- <ファイル>  # ファイルを指定（リポジトリ直�
 
 引数なしのときは `git ls-files` の一覧（追跡しているファイル）だけを見ます。中身は作業ツリーから読むので、コミットしていない変更があると CI と結果が変わります。まだ `git add` していない新しいファイルは見ないので、ファイルを指定するか `git add` してから流してください<br>
 `mise run spell` は初回と `SPELL_SHA` が変わったときだけ、cSpell を取ってきてキャッシュ（`${XDG_CACHE_HOME:-$HOME/.cache}/tamachi-go/cspell`）に入れます（一度取った版はオフラインでも動きます）。途中で壊れて毎回失敗するときは、このディレクトリを消して流し直してください。ファイルの選び方とその理由は tamachi-go/.github の [`tools/_cspell/spell.sh`](https://github.com/tamachi-go/.github/blob/main/tools/_cspell/spell.sh) のコメントにあります
+
+## 日本語の検査
+
+`mise run prose` は、Markdown の言い換えと 100 字を超える文を textlint で検査します。pnpm の依存は使いません<br>
+引数なしでは、`main` から変更した行だけを見ます
+
+使い方・ルール・誤検知したときの直し方は [tamachi-go/.github の docs/textlint.md](https://github.com/tamachi-go/.github/blob/main/docs/textlint.md) にあります
