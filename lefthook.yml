@@ -10,12 +10,15 @@ pre-commit:
       run: mise run spell -- {staged_files}
     prose:
       run: mise run prose -- --staged
+    actionlint:
+      glob: '.github/workflows/*.{yml,yaml}'
+      run: mise run actionlint
     oxlint:
       glob: '*.{js,mjs,cjs,ts,mts,cts,vue}'
       run: mise run deps && mise exec -- pnpm exec oxlint --max-warnings 0 {staged_files}
     vize:
       glob: '*.vue'
-      run: mise run deps && mise exec -- pnpm exec vize lint -c vize-lint.config.mjs --max-warnings 0 {staged_files}
+      run: mise run deps && mise exec -- pnpm exec vize lint -c vize-lint.config.ts --max-warnings 0 {staged_files}
     typecheck:
       # 型はファイルをまたぐので、ステージしたファイルだけでなく全体を見る
       glob:

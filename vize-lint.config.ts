@@ -1,3 +1,5 @@
+import type { VueOptions } from 'vize'
+
 // vize は vite.config.* の `vue:` を読むが、Slidev のビルド設定に lint の設定を混ぜないよう別ファイルにして -c で渡す。
 // 同じ形（`vue:` の下）で書かないと vize が廃止済みの vize.config.* とみなしてエラーにする。
 export default {
@@ -6,4 +8,4 @@ export default {
       preset: 'happy-path',
     },
   },
-}
+} satisfies { vue: VueOptions }

@@ -13,8 +13,8 @@
     "qr": "node scripts/generate-qr.ts",
     "check:overflow": "node scripts/check-overflow.ts",
     "check:visual": "node scripts/check-visual.ts",
-    "lint": "oxlint --max-warnings 0 && vize lint -c vize-lint.config.mjs --max-warnings 0 '**/*.vue'",
-    "lint:fix": "oxlint --fix && vize lint -c vize-lint.config.mjs --fix '**/*.vue'",
+    "lint": "oxlint --max-warnings 0 && vize lint -c vize-lint.config.ts --max-warnings 0 '**/*.vue'",
+    "lint:fix": "oxlint --fix && vize lint -c vize-lint.config.ts --fix '**/*.vue'",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "typecheck": "vize check --tsconfig scripts/tsconfig.json && vize check"

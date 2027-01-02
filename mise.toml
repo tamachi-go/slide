@@ -1,9 +1,11 @@
-# Node.js は .node-version を読む。CI も同じファイルを読む（actions/setup-node の node-version-file と、cspell・prose の mise-action）ので二重管理しない
+# Node.js は .node-version を読む。CI も同じファイルを読む（actions/setup-node の node-version-file と、cspell・prose・actionlint の mise-action）ので二重管理しない
 [settings]
 idiomatic_version_file_enable_tools = ["node"]
 
 [tools]
 lefthook = "2.3.3"
+shellcheck = "0.12.0" # actionlint が run: の検査に使う
+actionlint = "1.7.12"
 
 # pnpm の依存を使う pre-commit のフック（lefthook.yml の oxlint・vize・typecheck・oxfmt）が先に流す。lock などが変わったときだけ入れる
 # outputs を node_modules/.modules.yaml にしないのは、入れ直すものがないと pnpm が書き直さず、checkout で sources の時刻だけが変わると毎回 install が走るため
@@ -28,3 +30,11 @@ env = { SPELL_SHA = "51bb98d0422981b6f32d6717bcd9c8e91c32817b" }
 description = "Markdown の日本語を textlint で検査する（引数なしで main から変更した行、--staged でステージした行、--all で全体）"
 run = "bash tools/prose.sh"
 env = { PROSE_SHA = "529675b02f8dd8893efa8cc1e7c713366e6a8962" }
+
+# 対象が 1 つもないまま成功しないよう、先に --error-unmatch で落とす
+[tasks.actionlint]
+description = "ワークフローを actionlint で検査する"
+run = """
+git ls-files --error-unmatch '.github/workflows/*.y*ml' >/dev/null
+git ls-files -z '.github/workflows/*.y*ml' | xargs -0 actionlint
+"""

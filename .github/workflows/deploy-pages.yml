@@ -21,9 +21,11 @@ on:
       - '.oxfmtrc.json'
       - '.vscode/**'
       - '.github/dependabot.yml'
+      - '.github/workflows/actionlint.yml'
       - '.github/workflows/cspell.yml'
       - '.github/workflows/lint.yml'
       - '.github/workflows/prose.yml'
+      - '.github/workflows/repo-check.yml'
   workflow_dispatch:
 
 permissions:
