@@ -11,5 +11,11 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["components/**/*.vue", "layouts/**/*.vue", "utils/**/*.ts", "*.vue"]
+  "include": [
+    "components/**/*.vue",
+    "layouts/**/*.vue",
+    "utils/**/*.ts",
+    "*.vue",
+    "vize-lint.config.ts"
+  ]
 }

@@ -39,12 +39,12 @@ cSpell は `mise run spell` で動き、pnpm の依存は使いません（[誤�
 
 ## lint・整形・型チェック
 
-| ツール                                             | 対象                                                                                                   | 設定                                     |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
-| [oxlint](https://oxc.rs/docs/guide/usage/linter)   | `scripts/**/*.ts`・`utils/**/*.ts`・`*.mjs` と `.vue` の `<script>`                                    | `.oxlintrc.json`                         |
-| [vize](https://vizejs.dev)（Patina）               | `.vue`（テンプレートと Vue 固有の書き方）                                                              | `vize-lint.config.mjs`                   |
-| [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `.vue`・`.ts`・`.mjs`・`.css`・JSON・YAML・Markdown など（`slides/` は Slidev 独自の記法なので対象外） | `.oxfmtrc.json`                          |
-| vize（Canon）                                      | `scripts/**/*.ts`・`utils/**/*.ts`・`.vue`（テンプレート内の式も含む）の型チェック                     | `scripts/tsconfig.json`・`tsconfig.json` |
+| ツール                                             | 対象                                                                                                      | 設定                                     |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| [oxlint](https://oxc.rs/docs/guide/usage/linter)   | `scripts/**/*.ts`・`utils/**/*.ts`・`vize-lint.config.ts` と `.vue` の `<script>`                         | `.oxlintrc.json`                         |
+| [vize](https://vizejs.dev)（Patina）               | `.vue`（テンプレートと Vue 固有の書き方）                                                                 | `vize-lint.config.ts`                    |
+| [oxfmt](https://oxc.rs/docs/guide/usage/formatter) | `.vue`・`.ts`・`.css`・JSON・YAML・Markdown など（`slides/` は Slidev 独自の記法なので対象外）            | `.oxfmtrc.json`                          |
+| vize（Canon）                                      | `scripts/**/*.ts`・`utils/**/*.ts`・`vize-lint.config.ts`・`.vue`（テンプレート内の式も含む）の型チェック | `scripts/tsconfig.json`・`tsconfig.json` |
 
 ```bash
 pnpm run lint       # oxlint と vize で lint
