@@ -109,7 +109,7 @@ pnpm run qr -- <URL> <名前>/enquete_qr.png  # public/images/<名前>/enquete_q
 
 ### svg の文字の大きさ
 
-svg の `font-size` などの属性は、Slidev の既定の UnoCSS の attributify モードでユーティリティと解釈されます（`font-size="30"` が 120px になり、svg からはみ出して [`check:overflow`](./checks.md#checkoverflow) で報告される）。svg の文字の大きさは `style` で書いてください
+svg の `font-size` などの属性は、Slidev の既定の UnoCSS の attributify モードでユーティリティと解釈されます。たとえば `font-size="30"` は 120px になり、svg からはみ出して [`check:overflow`](./checks.md#checkoverflow) で報告されます。svg の文字の大きさは `style` で書いてください
 
 ## PDF への書き出し
 
