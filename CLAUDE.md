@@ -45,7 +45,7 @@
 - `mise.toml` の `SPELL_SHA`・`PROSE_SHA` の Renovate の PR は曜日を選ばずに作られ、チェックがすべて通れば自動でマージされる。人が見るのは、自動でマージされずに残ったときだけ（GitHub Pages は作り直さない）
 - workflow の `uses:` を変えたら `gh actions-lock` で `actions.lock` を作り直して一緒にコミットする。`minimumReleaseAge`・`permissions`（ビルドと agent skills の承認）の扱いも含め [依存関係の更新](docs/ci.md#依存関係の更新)
 - `pnpm install` の最後に「Run "pnpm approve"」と出ても、`pnpm approve --all` などで承認しない。Claude は agent skills を承認しない（承認するかはユーザーが中身を読んで決める。[依存関係の更新](docs/ci.md#依存関係の更新)）
-- PR の CI は `build`・`lint`・`cspell`・`prose`・`actionlint`・`overflow`・`visual`、`slides/` を変えたときは `export`（PDF）
+- PR の CI は `build`・`lint`・`cspell`・`prose`・`actionlint`・`Check this repository`・`overflow`・`visual`、`slides/` を変えたときは `export`（PDF）
 
 ## 進め方
 

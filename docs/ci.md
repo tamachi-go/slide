@@ -3,7 +3,7 @@
 GitHub Actions のワークフロー（`.github/workflows/`）と、GitHub Pages での公開、依存関係の更新の仕組みをまとめています<br>
 手元で同じチェックを動かす方法は [開発の手引き](./development.md) と [はみ出し・見た目の確認](./checks.md) を参照してください
 
-`main` へのマージに必須のチェックは、`build`・`cspell`・`prose`・`actionlint` です
+`main` へのマージに必須のチェックは、`build`・`cspell`・`prose`・`actionlint`・`Check this repository` です
 
 ## build
 
@@ -30,6 +30,11 @@ Markdown と検査の仕組みが変わっていなければ、検査せずに�
 
 PR と `main` への push で `.github/workflows/actionlint.yml`（チェック名 `actionlint`）が `mise run actionlint` を実行し、すべてのワークフローを検査します<br>
 手元での実行方法は [ワークフローの検査](./development.md#ワークフローの検査) を参照してください
+
+## repo-check
+
+PR と `main` への push で `.github/workflows/repo-check.yml`（チェック名 `Check this repository`）が、JavaScript の混入と、lint・formatter の呼び忘れなどを検査します<br>
+中身は tamachi-go/.github の `tools/repo-check` です。落とすもの・例外の書き方・手元での実行方法は [repo-check.md](https://github.com/tamachi-go/.github/blob/main/docs/repo-check.md) を参照してください
 
 ## slide-check
 
