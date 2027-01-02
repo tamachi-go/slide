@@ -18,7 +18,7 @@ pnpm run check:visual -- <ブランチ・コミット> # 比較元を指定す�
 
 ## 共通の動き
 
-どちらも `build:all` でビルドした `dist/` を手元で配信し、playwright の Chromium で全デッキの全スライドを1枚ずつ開きます。開くときの表示は `slidev export` と同じ `print=true`・980x552・2倍です。初回は `pnpm exec playwright install chromium` が要ります。`pnpm run export` の PDF への書き出しも同じ Chromium を使います。`build:all` を通すので `slides.md` と `dist/` が書き換わります（`pnpm run dev` 中なら開いているデッキが切り替わります）
+どちらも `build:all` でビルドした `dist/` を手元で配信し、playwright の Chromium で全デッキの全スライドを1枚ずつ開きます。`build:all` を通すので `slides.md` と `dist/` が書き換わります（`pnpm run dev` 中なら開いているデッキが切り替わります）。スライドを開くときの表示は `slidev export` と同じ `print=true`・980x552・2倍です。初回は `pnpm exec playwright install chromium` が要ります。`pnpm run export` の PDF への書き出しも同じ Chromium を使います
 
 ## `check:overflow`
 
