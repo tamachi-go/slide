@@ -14,7 +14,7 @@ pnpm と [mise](https://mise.jdx.dev) が入っていれば、clone 後に以下
 セットアップ（`pnpm install` まで）は [開発の手引き](docs/development.md)、`gen` 以降は [スライドの書き方](docs/writing-slides.md) を参照してください
 
 ```bash
-mise install                   # lefthook・Node.js（.node-version の版）を入れる
+mise install                   # lefthook・Node.js（.node-version のバージョン）を入れる
 mise exec -- lefthook install  # Gitフックを設定
 pnpm install                   # 依存関係のインストール
 pnpm run gen -- 20261218       # slides/20261218.md を新規作成
