@@ -11,7 +11,7 @@
 
 ## 開発コマンド
 
-コマンドの全体は `package.json` の `scripts`、lint・整形・型チェックは [開発の手引き](docs/development.md#lint整形型チェック)。lefthook は `mise.toml`、Node.js は `.node-version` で固定し、`.node-version` は mise と CI の両方が読む。
+コマンドの全体は `package.json` の `scripts`、lint・整形・型チェックは [開発の手引き](docs/development.md#lint整形型チェック)。lefthook・actionlint・shellcheck は `mise.toml`、Node.js は `.node-version` で固定し、`.node-version` は mise と CI の両方が読む。
 
 - `pnpm run export -- <名前>` の引数は出力ファイル名にだけ使い、今の `slides.md` を書き出す。`build:all`・`check:*` の後の `slides.md` は最後のデッキを指すので、必ず先に `pnpm run switch -- <名前>` する（[PDF への書き出し](docs/writing-slides.md#pdf-への書き出し)）
 - `build:all`・`check:overflow`・`check:visual` は `slides.md` と `dist/` を書き換える。`pnpm run dev` 中なら開いているデッキが切り替わる
@@ -40,12 +40,12 @@
 
 各ワークフローと依存更新の分担は [CI](docs/ci.md)。
 
-- GitHub Actions は Dependabot、それ以外（npm・pnpm・Node.js・lefthook）は Renovate が更新する。例外として `jdx/mise-action` の `with: version`（mise 本体のバージョン）は Dependabot が上げないので Renovate が上げる（`uses:` のバージョンは Dependabot）。Dependabot の PR は自動でマージしないので人が見る
+- GitHub Actions は Dependabot、それ以外（npm・pnpm・Node.js・`mise.toml` のツール）は Renovate が更新する。例外として `jdx/mise-action` の `with: version`（mise 本体のバージョン）は Dependabot が上げないので Renovate が上げる（`uses:` のバージョンは Dependabot）。Dependabot の PR は自動でマージしないので人が見る
 - Renovate のパッチの更新は、チェックがすべて通れば自動でマージされる（脆弱性修正と、マイナー以上が混ざったグループは除く）。見た目の差があると `visual` が落ちて止まる（`playwright-chromium`・Node.js の更新は比較の両側が同じバージョンなので差が出ず止まらない。[docs/ci.md](docs/ci.md#依存関係の更新)）
 - `mise.toml` の `SPELL_SHA`・`PROSE_SHA` の Renovate の PR は曜日を選ばずに作られ、チェックがすべて通れば自動でマージされる。人が見るのは、自動でマージされずに残ったときだけ（GitHub Pages は作り直さない）
 - workflow の `uses:` を変えたら `gh actions-lock` で `actions.lock` を作り直して一緒にコミットする。`minimumReleaseAge`・`permissions`（ビルドと agent skills の承認）の扱いも含め [依存関係の更新](docs/ci.md#依存関係の更新)
 - `pnpm install` の最後に「Run "pnpm approve"」と出ても、`pnpm approve --all` などで承認しない。Claude は agent skills を承認しない（承認するかはユーザーが中身を読んで決める。[依存関係の更新](docs/ci.md#依存関係の更新)）
-- PR の CI は `build`・`lint`・`cspell`・`prose`・`overflow`・`visual`、`slides/` を変えたときは `export`（PDF）
+- PR の CI は `build`・`lint`・`cspell`・`prose`・`actionlint`・`overflow`・`visual`、`slides/` を変えたときは `export`（PDF）
 
 ## 進め方
 
