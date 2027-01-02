@@ -32,7 +32,7 @@ pnpm run check:visual -- <ブランチ・コミット> # 比較元を指定す�
 - 見ないもの
   - 背景だけの要素（`Cover`・`End` の `.stripe` など）
   - `opacity: 0`・`visibility: hidden` の要素
-  - `position: absolute`・`fixed` で、切る向きの幅か高さが 1px 以下の箱の中の文字（`sr-only`・KaTeX の MathML のような読み上げ用）。absolute でない `height: 0` などで本文が消えたものは報告します
+  - `position: absolute`・`fixed` で、切る向きの幅か高さが 1px 以下の箱の中の文字と画像。文字の例は、`sr-only` や KaTeX の MathML のような読み上げ用のものです。absolute でない `height: 0` などで本文が消えたものは報告します
 - `position: absolute`・`fixed` の要素は、その要素を位置づける箱より内側の祖先には切られないものとして扱います
 - `zoom` や `<Transform :scale>` で拡大・縮小した箱も倍率どおりに見ます
 - 見逃すもの

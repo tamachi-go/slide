@@ -61,7 +61,7 @@ Actions タブから `Deploy to GitHub Pages` を手動実行（`workflow_dispat
   - パッチの更新は、チェックがすべて通れば Renovate が自動でマージします。npm パッケージ・pnpm・`.node-version` の更新では GitHub Pages も作り直され、`mise.toml` の lefthook と `cspell.yml`・`prose.yml` の mise 本体の更新では作り直しません（`deploy-pages.yml` の `paths-ignore`）。グループの PR は、入っている更新がすべてパッチのときだけ自動でマージします（devDependencies のグループにマイナーが 1 つでも混ざれば人が見ます）。脆弱性修正は自動でマージしません
   - Renovate の PR では `visual` が見た目の差で落ちるので、見た目が変わるパッチの更新は自動でマージされずに残ります。下の順に見て、問題がなければ手でマージします<br>
     ただし `playwright-chromium` と Node.js の更新では、`visual` に差が出ず、見た目が変わっても止まりません。比較元と今の両方を、同じバージョンの playwright で撮り、同じバージョンの Node.js でビルドするためです。使うのは、今の作業ツリーの playwright と、CI で入れた Node.js です（[`check:visual`](./checks.md#checkvisual)）
-- `mise.toml` の `SPELL_SHA` と `PROSE_SHA` は、cSpell と textlint を取ってくる tamachi-go/.github のコミットです。更新の PR は曜日を選ばずに作られ、チェックがすべて通れば Renovate が自動でマージします。人が見る対象ではありません。GitHub Pages は作り直しません
+- `mise.toml` の `SPELL_SHA` と `PROSE_SHA` は、cSpell と textlint を取ってくる tamachi-go/.github のコミットです。更新の PR は曜日を選ばずに作られ、チェックがすべて通れば Renovate が自動でマージします。人が見るのは、自動でマージされずに残ったときだけです。`cspell` か `prose` が落ちていたら、更新のせいかほかの原因かをログで見分けます（[Renovate の共通設定](https://github.com/tamachi-go/.github/blob/main/docs/renovate.md#残った-pr-の見分け方と人が見るときに確かめること)）。GitHub Pages は作り直しません
 - Dependabot（[`.github/dependabot.yml`](../.github/dependabot.yml)）: GitHub Actions の `uses:` のみ（`jdx/mise-action` の `with: version` は上げません）。action を上げる PR で `.github/workflows/actions.lock` も一緒に再生成するため。Dependabot の PR は自動でマージしないので、すべて人が見ます
 
 手で依存や workflow を変えるときは、次を守ります
@@ -72,13 +72,14 @@ Actions タブから `Deploy to GitHub Pages` を手動実行（`workflow_dispat
 - `permissions` は pnpm 12.11 以上が前提です（`package.json` の `packageManager` のバージョン）。古い pnpm でバージョンの自動切り替えを切って入れると、`playwright-chromium` のビルドが黙って飛ばされることがあります
 - 依存が同梱する agent skills（`.claude/skills` などにリンクされる指示書やスクリプト）は原則として承認しません。`pnpm install` の最後に「Packages awaiting approval」で skills が出たら、中身を読んで判断し、拒否するなら `permissions` のそのパッケージに `skills: false` を書きます。`pnpm approve '!<パッケージ名>'` では build など承認待ちでない権限まで拒否されることがあるので、build を許可している依存には使いません
 
-Renovate の PR のうち、次のどちらかに当たるものは、自動でマージされずに残ったものです
+Renovate の PR のうち、次のどれかに当たるものは、自動でマージされずに残ったものです
 
 - 本文の `**Automerge**:` の行が `Disabled` で始まるもの
 - 本文の `**Automerge**:` の行が `Enabled.` なのに、チェックがすべて通ってから 6 時間ほど過ぎても開いているもの
+- 本文の `**Automerge**:` の行が `Enabled.` で、落ちたチェックがあるもの（見た目の差で `visual` が落ちたパッチの更新など）
 
 Dependabot の PR と、自動でマージされずに残った Renovate の PR は、次の順に見ます
 
 1. `build`・`lint` が通っているか（Slidev などが壊れていないか）
 2. `slide-check` の `overflow` が通り、`visual` に差がないか（依存の更新では本文は変わらないので、差がないのが普通です。Renovate の PR では差があると `visual` が落ちます）
-3. 差があれば Artifact `slides-visual-diff` の画像で、どのスライドがどう変わったかを確かめる
+3. 差があれば Artifact `slides-visual-diff` の画像で、どのスライドがどう変わったかを確かめる。Renovate の PR は、変化に問題がなく、落ちた理由が `visual` の見た目の差だけなら、手でマージする
